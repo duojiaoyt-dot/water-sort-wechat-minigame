@@ -1,0 +1,57 @@
+{
+  "description": "Water Sort 微信小游戏（原生 Canvas 2D + TypeScript）",
+  "projectname": "water-sort-wechat-minigame",
+  "appid": "touristappid",
+  "compileType": "game",
+  "libVersion": "3.18.2",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": false,
+    "minified": false,
+    "compileHotReLoad": true,
+    "useIsolateContext": true
+  },
+  "packOptions": {
+    "ignore": [
+      {
+        "type": "folder",
+        "value": "src"
+      },
+      {
+        "type": "folder",
+        "value": "tests"
+      },
+      {
+        "type": "folder",
+        "value": "scripts"
+      },
+      {
+        "type": "folder",
+        "value": "node_modules"
+      },
+      {
+        "type": "file",
+        "value": "tsconfig.json"
+      },
+      {
+        "type": "file",
+        "value": "package.json"
+      },
+      {
+        "type": "file",
+        "value": "package-lock.json"
+      },
+      {
+        "type": "file",
+        "value": "README.md"
+      },
+      {
+        "type": "file",
+        "value": "MIGRATION.md"
+      }
+    ]
+  },
+  "condition": {}
+}
