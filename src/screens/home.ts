@@ -28,7 +28,7 @@ export class HomeScreen implements Screen {
     const contentHeight = 548;
     this.scroll.configure(contentTop, bottom);
     this.scroll.setContent(contentHeight);
-    const baseY = contentTop + this.scroll.offset;
+    const baseY = contentTop - this.scroll.offset;
 
     // Profile chip.
     ctx.fillStyle = theme.surfaceRaised;

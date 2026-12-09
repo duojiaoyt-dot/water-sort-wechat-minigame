@@ -78,7 +78,7 @@ export class CustomizationScreen implements Screen {
     ctx.beginPath();
     ctx.rect(0, top, m.width, bottom - top);
     ctx.clip();
-    let y = top + this.scroll.offset + 6;
+    let y = top - this.scroll.offset + 6;
 
     // Theme palettes.
     drawSectionHeader(
@@ -143,7 +143,7 @@ export class CustomizationScreen implements Screen {
       align: 'center',
       maxWidth: jsonW - 6,
     });
-    drawText(ctx, app.t('resetAll'), contentX + contentW - resetW, y + 1, {
+    drawText(ctx, app.t('resetAll'), contentX + contentW, y + 1, {
       size: 9,
       weight: 700,
       color: theme.subtext,
@@ -304,7 +304,7 @@ export class CustomizationScreen implements Screen {
         ctx,
         theme,
         { x: contentX + 12, y: btnY, w: contentW - 24 - removeW - (hasImage ? 8 : 0), h: 36 },
-        hasImage ? app.t('chooseImage') : app.t('chooseImage'),
+        app.t('chooseImage'),
         { kind: 'secondary', fontSize: 12, icon: 'image' },
       );
       addHit(

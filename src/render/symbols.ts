@@ -141,9 +141,10 @@ function star(ctx: CanvasRenderingContext2D): void {
 
 function moon(ctx: CanvasRenderingContext2D): void {
   ctx.beginPath();
-  ctx.arc(0.5, 0.5, 0.34, 0, Math.PI * 2);
-  ctx.arc(0.64, 0.4, 0.31, 0, Math.PI * 2, true);
-  ctx.fill('evenodd');
+  ctx.arc(0.5, 0.5, 0.36, 0.35, Math.PI * 1.78);
+  ctx.quadraticCurveTo(0.42, 0.45, 0.5 + Math.cos(0.35) * 0.36, 0.5 + Math.sin(0.35) * 0.36);
+  ctx.closePath();
+  ctx.fill();
 }
 
 function sparkle(ctx: CanvasRenderingContext2D): void {

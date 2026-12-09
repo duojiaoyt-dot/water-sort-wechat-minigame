@@ -66,7 +66,10 @@ export class LevelSelectScreen implements Screen {
     const firstRow = Math.max(0, Math.floor(this.scroll.offset / step) - 1);
     const lastRow = Math.min(rows - 1, Math.ceil((this.scroll.offset + (bottom - gridTop)) / step) + 1);
     this.hits.reset();
-    this.hits.add('level-back', 18, headerTop, 40, 40, () => app.back());
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, gridTop, m.width, bottom - gridTop);
+    ctx.clip();
 
     for (let row = firstRow; row <= lastRow; row++) {
       for (let col = 0; col < 4; col++) {
@@ -128,21 +131,11 @@ export class LevelSelectScreen implements Screen {
               ctx,
               cardX + cardW / 2,
               cardY + cardH - 18,
-              3,
-              9,
-              1,
-              'rgba(255,255,255,0.35)',
-              'rgba(255,255,255,0.12)',
-            );
-            drawStars(
-              ctx,
-              cardX + cardW / 2,
-              cardY + cardH - 18,
               starCount,
               9,
               1,
               theme.accent,
-              'rgba(255,255,255,0.12)',
+              'rgba(255,255,255,0.18)',
             );
           }
         }
@@ -152,6 +145,8 @@ export class LevelSelectScreen implements Screen {
         }
       }
     }
+    ctx.restore();
+    this.hits.add('level-back', 18, headerTop, 40, 40, () => app.back());
 
   }
 

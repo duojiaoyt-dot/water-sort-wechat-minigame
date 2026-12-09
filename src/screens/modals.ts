@@ -696,7 +696,7 @@ export class ColorEditorModal implements Modal {
   private hsl: Hsl;
   private hexText: string;
   private hits = new HitList();
-  private sliderRects: { key: 'h' | 's' | 'l'; x: number; y: number; w: number; h: number }[] = [];
+  private sliderRects: { key: 'h' | 's' | 'l'; x: number; y: number; w: number; h: number; trackX: number; trackW: number }[] = [];
   private activeSlider: 'h' | 's' | 'l' | null = null;
 
   constructor(slot: number, colorHex: string, iconColor: string) {
@@ -931,8 +931,9 @@ export class ColorEditorModal implements Modal {
       maxWidth: 66,
       display: false,
     });
-    const barX = x + 70;
-    const barW = w - 70;
+    const barX = x + 64;
+    const valueW = 42;
+    const barW = Math.max(40, w - 64 - valueW);
     const barY = y + 6;
     const barH = 10;
     if (key === 'h') {
@@ -973,7 +974,7 @@ export class ColorEditorModal implements Modal {
       maxWidth: 56,
       display: false,
     });
-    this.sliderRects.push({ key, x: barX - 6, y: barY - 8, w: barW + 12, h: barH + 16 });
+    this.sliderRects.push({ key, x: barX - 6, y: barY - 8, w: barW + 12, h: barH + 16, trackX: barX, trackW: barW });
   }
 
   onTap(x: number, y: number): void {
@@ -1001,7 +1002,7 @@ export class ColorEditorModal implements Modal {
   private updateSlider(x: number, _y: number): void {
     const rect = this.sliderRects.find((entry) => entry.key === this.activeSlider);
     if (!rect) return;
-    const ratio = Math.max(0, Math.min(1, (x - rect.x) / rect.w));
+    const ratio = Math.max(0, Math.min(1, (x - rect.trackX) / rect.trackW));
     if (this.activeSlider === 'h') this.hsl = { ...this.hsl, h: ratio * 360 };
     else if (this.activeSlider === 's') this.hsl = { ...this.hsl, s: ratio };
     else if (this.activeSlider === 'l') this.hsl = { ...this.hsl, l: ratio };
@@ -1288,7 +1289,8 @@ export function drawResultStars(
   const total = size * 3 + gap * 2;
   let cx = x + (width - total) / 2 + size / 2;
   for (let i = 0; i < 3; i++) {
-    drawIcon(ctx, 'star', cx - size / 2, y + (i === 1 ? -2 : 2), i === 1 ? size + 6 : size, i < stars ? app.theme.accent : '#33333A');
+    const starSize = i === 1 ? size + 6 : size;
+    drawIcon(ctx, 'star', cx - starSize / 2, y + (i === 1 ? -2 : 2), starSize, i < stars ? app.theme.accent : '#33333A');
     cx += size + gap;
   }
 }

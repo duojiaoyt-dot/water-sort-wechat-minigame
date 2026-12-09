@@ -43,9 +43,14 @@ export class HowToPlayScreen implements Screen {
     this.scroll.configure(top, bottom);
     this.scroll.setContent(contentHeight);
 
-    let y = top + this.scroll.offset + 4;
+    let y = top - this.scroll.offset + 4;
     this.hits.reset();
     this.hits.add('howto-back', 18, headerTop, 40, 40, () => app.back());
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, top, m.width, bottom - top);
+    ctx.clip();
 
     cards.forEach((card, index) => {
       const cardH = heights[index];
@@ -83,6 +88,8 @@ export class HowToPlayScreen implements Screen {
       }
       y += cardH + 12;
     });
+
+    ctx.restore();
 
     const buttonY = m.height - m.safeBottom - 64;
     drawButton(

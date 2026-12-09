@@ -54,7 +54,7 @@ export class MultiplayerScreen implements Screen {
     ctx.beginPath();
     ctx.rect(0, top, m.width, bottom - top);
     ctx.clip();
-    let y = top + this.scroll.offset + 4;
+    let y = top - this.scroll.offset + 4;
 
     const intro = wrapText(ctx, app.t('challengeIntro'), contentW, 12, 500, false);
     drawWrappedText(ctx, app.t('challengeIntro'), contentX, y, contentW, {

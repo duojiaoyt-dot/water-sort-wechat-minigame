@@ -716,8 +716,8 @@
   };
   var DICTS = { zh, en, de };
   function translate(locale, key, params) {
-    var _a, _b;
-    const template = (_b = (_a = DICTS[locale][key]) != null ? _a : DICTS.zh[key]) != null ? _b : key;
+    var _a2, _b2;
+    const template = (_b2 = (_a2 = DICTS[locale][key]) != null ? _a2 : DICTS.zh[key]) != null ? _b2 : key;
     if (!params) return template;
     return template.replace(
       /\{(\w+)\}/g,
@@ -744,7 +744,6 @@
       pool.next = (pool.next + 1) % pool.contexts.length;
       try {
         context.stop();
-        context.seek(0);
         context.play();
       } catch (e) {
       }
@@ -824,7 +823,16 @@
       const height = Math.max(1, Number(info.windowHeight) || 667);
       const dpr = Math.max(1, Number(info.pixelRatio) || 2);
       const safe = info.safeArea;
-      const safeTop = safe && Number.isFinite(safe.top) ? Math.max(0, Number(safe.top)) : 0;
+      let safeTop = safe && Number.isFinite(safe.top) ? Math.max(0, Number(safe.top)) : 0;
+      try {
+        if (typeof wx.getMenuButtonBoundingClientRect === "function") {
+          const menu = wx.getMenuButtonBoundingClientRect();
+          if (menu && Number.isFinite(menu.bottom) && menu.bottom > 0 && menu.bottom < height * 0.3) {
+            safeTop = Math.max(safeTop, Math.ceil(Number(menu.bottom)));
+          }
+        }
+      } catch (e) {
+      }
       const safeBottom = safe && Number.isFinite(safe.bottom) ? Math.max(0, height - Number(safe.bottom)) : 0;
       return { width, height, dpr, safeTop, safeBottom };
     }
@@ -838,8 +846,8 @@
     }
     bindTouch(handlers) {
       const read = (event) => {
-        var _a, _b, _c;
-        const touch = (_c = (_a = event == null ? void 0 : event.touches) == null ? void 0 : _a[0]) != null ? _c : (_b = event == null ? void 0 : event.changedTouches) == null ? void 0 : _b[0];
+        var _a2, _b2, _c2;
+        const touch = (_c2 = (_a2 = event == null ? void 0 : event.touches) == null ? void 0 : _a2[0]) != null ? _c2 : (_b2 = event == null ? void 0 : event.changedTouches) == null ? void 0 : _b2[0];
         if (!touch) return null;
         return { x: Number(touch.clientX) || 0, y: Number(touch.clientY) || 0 };
       };
@@ -869,10 +877,10 @@
     onResize(callback) {
       this.resizeCallback = callback;
       wx.onWindowResize(() => {
-        var _a;
+        var _a2;
         this.metrics = this.readMetrics();
         this.applyCanvasSize();
-        (_a = this.resizeCallback) == null ? void 0 : _a.call(this);
+        (_a2 = this.resizeCallback) == null ? void 0 : _a2.call(this);
       });
     }
     getStorage() {
@@ -903,7 +911,7 @@
     loadDisplayFont() {
       try {
         if (typeof wx.loadFont !== "function") return null;
-        const path = "assets/fonts/BebasNeue-Regular.wxft2";
+        const path = "assets/fonts/BebasNeue-Regular.wxtf2";
         if (typeof wx.getFileSystemManager !== "function") return null;
         const fs = wx.getFileSystemManager();
         if (typeof fs.accessSync !== "function") return null;
@@ -922,14 +930,14 @@
       return null;
     }
     showKeyboard(options, handlers) {
-      var _a, _b, _c;
+      var _a2, _b2, _c2;
       this.bindKeyboardListeners();
       this.keyboardHandlers = handlers;
       try {
         wx.showKeyboard({
-          defaultValue: (_a = options.defaultValue) != null ? _a : "",
-          maxLength: (_b = options.maxLength) != null ? _b : 160,
-          multiple: (_c = options.multiple) != null ? _c : false,
+          defaultValue: (_a2 = options.defaultValue) != null ? _a2 : "",
+          maxLength: (_b2 = options.maxLength) != null ? _b2 : 160,
+          multiple: (_c2 = options.multiple) != null ? _c2 : false,
           confirmHold: false,
           confirmType: "done",
           fail: () => {
@@ -952,16 +960,16 @@
       if (this.keyboardListenersBound) return;
       this.keyboardListenersBound = true;
       wx.onKeyboardInput((event) => {
-        var _a, _b;
-        (_b = this.keyboardHandlers) == null ? void 0 : _b.input(String((_a = event == null ? void 0 : event.value) != null ? _a : ""));
+        var _a2, _b2;
+        (_b2 = this.keyboardHandlers) == null ? void 0 : _b2.input(String((_a2 = event == null ? void 0 : event.value) != null ? _a2 : ""));
       });
       wx.onKeyboardConfirm((event) => {
-        var _a, _b, _c;
-        (_c = (_a = this.keyboardHandlers) == null ? void 0 : _a.confirm) == null ? void 0 : _c.call(_a, String((_b = event == null ? void 0 : event.value) != null ? _b : ""));
+        var _a2, _b2, _c2;
+        (_c2 = (_a2 = this.keyboardHandlers) == null ? void 0 : _a2.confirm) == null ? void 0 : _c2.call(_a2, String((_b2 = event == null ? void 0 : event.value) != null ? _b2 : ""));
       });
       wx.onKeyboardComplete(() => {
-        var _a, _b;
-        (_b = (_a = this.keyboardHandlers) == null ? void 0 : _a.complete) == null ? void 0 : _b.call(_a);
+        var _a2, _b2;
+        (_b2 = (_a2 = this.keyboardHandlers) == null ? void 0 : _a2.complete) == null ? void 0 : _b2.call(_a2);
         this.keyboardHandlers = null;
         this.keyboardHeight = 0;
       });
@@ -1006,10 +1014,10 @@
       }
     }
     supportsCustomBackground() {
-      var _a;
+      var _a2;
       try {
         const hasPicker = typeof wx.chooseImage === "function" || typeof wx.chooseMedia === "function";
-        return typeof wx !== "undefined" && hasPicker && typeof wx.createImage === "function" && typeof wx.getFileSystemManager === "function" && !!((_a = wx.env) == null ? void 0 : _a.USER_DATA_PATH);
+        return typeof wx !== "undefined" && hasPicker && typeof wx.createImage === "function" && typeof wx.getFileSystemManager === "function" && !!((_a2 = wx.env) == null ? void 0 : _a2.USER_DATA_PATH);
       } catch (e) {
         return false;
       }
@@ -1018,26 +1026,26 @@
       if (!this.supportsCustomBackground()) return null;
       const tempPath = await new Promise((resolve) => {
         try {
-          if (typeof wx.chooseImage === "function") {
-            wx.chooseImage({
+          if (typeof wx.chooseMedia === "function") {
+            wx.chooseMedia({
               count: 1,
-              sizeType: ["compressed"],
+              mediaType: ["image"],
               sourceType: ["album"],
               success: (res) => {
-                var _a, _b;
-                return resolve((_b = (_a = res == null ? void 0 : res.tempFilePaths) == null ? void 0 : _a[0]) != null ? _b : null);
+                var _a2, _b2, _c2;
+                return resolve((_c2 = (_b2 = (_a2 = res == null ? void 0 : res.tempFiles) == null ? void 0 : _a2[0]) == null ? void 0 : _b2.tempFilePath) != null ? _c2 : null);
               },
               fail: () => resolve(null)
             });
             return;
           }
-          wx.chooseMedia({
+          wx.chooseImage({
             count: 1,
-            mediaType: ["image"],
+            sizeType: ["compressed"],
             sourceType: ["album"],
             success: (res) => {
-              var _a, _b, _c;
-              return resolve((_c = (_b = (_a = res == null ? void 0 : res.tempFiles) == null ? void 0 : _a[0]) == null ? void 0 : _b.tempFilePath) != null ? _c : null);
+              var _a2, _b2;
+              return resolve((_b2 = (_a2 = res == null ? void 0 : res.tempFilePaths) == null ? void 0 : _a2[0]) != null ? _b2 : null);
             },
             fail: () => resolve(null)
           });
@@ -1046,7 +1054,9 @@
         }
       });
       if (!tempPath) return null;
-      const destination = `${wx.env.USER_DATA_PATH}/watersort_bg_${Date.now()}.png`;
+      const extMatch = /\.([a-zA-Z0-9]{2,5})$/.exec(tempPath);
+      const ext = extMatch ? extMatch[1].toLowerCase() : "png";
+      const destination = `${wx.env.USER_DATA_PATH}/watersort_bg_${Date.now()}.${ext}`;
       const fs = wx.getFileSystemManager();
       const saved = await new Promise((resolve) => {
         const success = () => resolve(true);
@@ -1217,8 +1227,8 @@
     return clampByte(hue(h + 1 / 3) * 255) << 16 | clampByte(hue(h) * 255) << 8 | clampByte(hue(h - 1 / 3) * 255);
   }
   function rgbaOf(hex, alpha = 1) {
-    var _a;
-    const rgb = (_a = parseHexColor(hex)) != null ? _a : 16777215;
+    var _a2;
+    const rgb = (_a2 = parseHexColor(hex)) != null ? _a2 : 16777215;
     return cssColor(rgb, alpha);
   }
 
@@ -1243,8 +1253,8 @@
     { id: "solar", nameKey: "themeSolar", bg: "#200F00", accent: "#FFCC00" }
   ];
   function getTheme(id) {
-    var _a;
-    return (_a = THEMES.find((theme) => theme.id === id)) != null ? _a : THEMES[0];
+    var _a2;
+    return (_a2 = THEMES.find((theme) => theme.id === id)) != null ? _a2 : THEMES[0];
   }
   var TUBE_SIZES = ["slim", "medium", "wide", "adaptive"];
   function isTubeSize(value) {
@@ -1253,10 +1263,10 @@
 
   // src/ui/theme.ts
   function buildUiTheme(themeId) {
-    var _a, _b;
+    var _a2, _b2;
     const spec = getTheme(themeId);
-    const bg = (_a = parseHexColor(spec.bg)) != null ? _a : 1184274;
-    const accent = (_b = parseHexColor(spec.accent)) != null ? _b : 8843085;
+    const bg = (_a2 = parseHexColor(spec.bg)) != null ? _a2 : 1184274;
+    const accent = (_b2 = parseHexColor(spec.accent)) != null ? _b2 : 8843085;
     const surface = mixRgb(bg, 2434350, 0.62);
     const surfaceRaised = mixRgb(bg, 3289661, 0.64);
     const border = mixRgb(bg, 4868696, 0.55);
@@ -1296,8 +1306,8 @@
     { id: "Super Duper Hard", colorCount: 16, capacity: 6, labelKey: "diffExtreme" }
   ];
   function getDifficulty(id) {
-    var _a;
-    return (_a = DIFFICULTIES.find((entry) => entry.id === id)) != null ? _a : DIFFICULTIES[0];
+    var _a2;
+    return (_a2 = DIFFICULTIES.find((entry) => entry.id === id)) != null ? _a2 : DIFFICULTIES[0];
   }
   function difficultyIndex(id) {
     const index = DIFFICULTIES.findIndex((entry) => entry.id === id);
@@ -1325,8 +1335,8 @@
       locale: "zh",
       waterColors: DEFAULT_WATER_COLORS.slice(),
       waterIconColors: DEFAULT_WATER_COLORS.map((hex) => {
-        var _a;
-        return contrastIconColor((_a = parseHexColor(hex)) != null ? _a : 16777215);
+        var _a2;
+        return contrastIconColor((_a2 = parseHexColor(hex)) != null ? _a2 : 16777215);
       }),
       customBackgroundPath: null
     };
@@ -1369,8 +1379,8 @@
     }
     const waterIconColors = DEFAULT_WATER_COLORS.map(
       (hex, index) => {
-        var _a, _b;
-        return contrastIconColor((_b = parseHexColor((_a = waterColors[index]) != null ? _a : hex)) != null ? _b : 16777215);
+        var _a2, _b2;
+        return contrastIconColor((_b2 = parseHexColor((_a2 = waterColors[index]) != null ? _a2 : hex)) != null ? _b2 : 16777215);
       }
     );
     if (Array.isArray(raw.waterIconColors) && raw.waterIconColors.length === 16) {
@@ -1527,14 +1537,14 @@
       }
       try {
         const parsed = JSON.parse(raw);
-        const normalized = this.normalizeRoot(parsed, false);
+        const normalized = this.normalizeRoot(parsed);
         this.root = normalized != null ? normalized : this.createDefaultRoot();
       } catch (e) {
         this.root = this.createDefaultRoot();
       }
       this.persist();
     }
-    normalizeRoot(parsed, strict) {
+    normalizeRoot(parsed) {
       if (!isRecord(parsed)) return null;
       if (parsed.schemaVersion !== SCHEMA_VERSION) return null;
       if (!Array.isArray(parsed.profiles)) return null;
@@ -1548,7 +1558,6 @@
         }
       }
       if (profiles.length === 0) return null;
-      if (strict && profiles.length === 0) return null;
       const rawProgress = isRecord(parsed.progressByProfile) ? parsed.progressByProfile : {};
       const rawSettings = isRecord(parsed.settingsByProfile) ? parsed.settingsByProfile : {};
       const rawStars = isRecord(parsed.levelStarsByProfile) ? parsed.levelStarsByProfile : {};
@@ -1582,47 +1591,47 @@
       }
     }
     getActiveProfile() {
-      var _a;
-      return (_a = this.root.profiles.find((profile) => profile.id === this.root.activeProfileId)) != null ? _a : this.root.profiles[0];
+      var _a2;
+      return (_a2 = this.root.profiles.find((profile) => profile.id === this.root.activeProfileId)) != null ? _a2 : this.root.profiles[0];
     }
     getProfiles() {
       return this.root.profiles.map((profile) => __spreadValues({}, profile));
     }
     getProgress() {
-      var _a;
+      var _a2;
       const id = this.root.activeProfileId;
-      return __spreadValues({}, (_a = this.root.progressByProfile[id]) != null ? _a : defaultProgress());
+      return __spreadValues({}, (_a2 = this.root.progressByProfile[id]) != null ? _a2 : defaultProgress());
     }
     getSettings() {
-      var _a;
+      var _a2;
       const id = this.root.activeProfileId;
-      const settings = (_a = this.root.settingsByProfile[id]) != null ? _a : defaultSettings();
+      const settings = (_a2 = this.root.settingsByProfile[id]) != null ? _a2 : defaultSettings();
       return __spreadProps(__spreadValues({}, settings), {
         waterColors: settings.waterColors.slice(),
         waterIconColors: settings.waterIconColors.slice()
       });
     }
     updateSettings(patch) {
-      var _a;
+      var _a2;
       const id = this.root.activeProfileId;
-      const current = (_a = this.root.settingsByProfile[id]) != null ? _a : defaultSettings();
+      const current = (_a2 = this.root.settingsByProfile[id]) != null ? _a2 : defaultSettings();
       const next = sanitizeSettings(__spreadValues(__spreadValues({}, current), patch));
       this.root.settingsByProfile[id] = next;
       this.persist();
       return this.getSettings();
     }
     getAllStars() {
-      var _a;
+      var _a2;
       const id = this.root.activeProfileId;
-      return __spreadValues({}, (_a = this.root.levelStarsByProfile[id]) != null ? _a : {});
+      return __spreadValues({}, (_a2 = this.root.levelStarsByProfile[id]) != null ? _a2 : {});
     }
     saveLevelStars(levelNumber, stars) {
-      var _a, _b;
+      var _a2, _b2;
       if (levelNumber < 1) return;
       const id = this.root.activeProfileId;
-      const map = __spreadValues({}, (_a = this.root.levelStarsByProfile[id]) != null ? _a : {});
+      const map = __spreadValues({}, (_a2 = this.root.levelStarsByProfile[id]) != null ? _a2 : {});
       const key = String(levelNumber);
-      map[key] = Math.max((_b = map[key]) != null ? _b : 0, Math.max(1, Math.min(3, Math.floor(stars))));
+      map[key] = Math.max((_b2 = map[key]) != null ? _b2 : 0, Math.max(1, Math.min(3, Math.floor(stars))));
       this.root.levelStarsByProfile[id] = map;
       this.persist();
     }
@@ -1725,7 +1734,7 @@
     importBackupJson(json) {
       try {
         const parsed = JSON.parse(json);
-        const normalized = this.normalizeRoot(parsed, true);
+        const normalized = this.normalizeRoot(parsed);
         if (!normalized) return false;
         this.root = normalized;
         this.persist();
@@ -2188,25 +2197,26 @@
     return `${text.slice(0, low)}\u2026`;
   }
   function drawText(ctx, text, x, y, options = {}) {
-    var _a, _b, _c, _d, _e, _f, _g;
-    const size = (_a = options.size) != null ? _a : 14;
-    const weight = (_b = options.weight) != null ? _b : 600;
-    const display = (_c = options.display) != null ? _c : true;
+    var _a2, _b2, _c2, _d, _e, _f, _g;
+    const size = (_a2 = options.size) != null ? _a2 : 14;
+    const weight = (_b2 = options.weight) != null ? _b2 : 600;
+    const display = (_c2 = options.display) != null ? _c2 : true;
     const value = options.uppercase ? text.toUpperCase() : text;
     setFont(ctx, size, weight, display);
     ctx.fillStyle = (_d = options.color) != null ? _d : "#FFFFFF";
     ctx.textAlign = (_e = options.align) != null ? _e : "left";
     ctx.textBaseline = (_f = options.baseline) != null ? _f : "middle";
-    ctx.globalAlpha = (_g = options.alpha) != null ? _g : 1;
+    const prevAlpha = ctx.globalAlpha;
+    ctx.globalAlpha = prevAlpha * ((_g = options.alpha) != null ? _g : 1);
     const drawValue = options.maxWidth ? ellipsize(ctx, value, options.maxWidth, size, weight, display) : value;
     ctx.fillText(drawValue, x, y);
     const width = ctx.measureText(drawValue).width;
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = prevAlpha;
     return width;
   }
   function tokenize(paragraph) {
-    var _a;
-    return (_a = paragraph.match(/[A-Za-z0-9_@#%+.,'’:\-]+|\s+|./g)) != null ? _a : [];
+    var _a2;
+    return (_a2 = paragraph.match(/[A-Za-z0-9_@#%+.,'’:\-]+|\s+|./g)) != null ? _a2 : [];
   }
   function wrapText(ctx, text, maxWidth, size, weight = 500, display = true) {
     setFont(ctx, size, weight, display);
@@ -2233,22 +2243,25 @@
     return lines;
   }
   function drawWrappedText(ctx, text, x, y, maxWidth, options = {}) {
-    var _a, _b, _c, _d, _e, _f, _g, _h;
-    const size = (_a = options.size) != null ? _a : 13;
-    const weight = (_b = options.weight) != null ? _b : 500;
-    const lines = wrapText(ctx, text, maxWidth, size, weight, (_c = options.display) != null ? _c : true);
+    var _a2, _b2, _c2, _d, _e, _f, _g, _h;
+    const size = (_a2 = options.size) != null ? _a2 : 13;
+    const weight = (_b2 = options.weight) != null ? _b2 : 500;
+    const lines = wrapText(ctx, text, maxWidth, size, weight, (_c2 = options.display) != null ? _c2 : true);
     const lineHeight = (_d = options.lineHeight) != null ? _d : Math.round(size * 1.38);
     setFont(ctx, size, weight, (_e = options.display) != null ? _e : true);
     ctx.fillStyle = (_f = options.color) != null ? _f : "#8A8A99";
-    ctx.textAlign = (_g = options.align) != null ? _g : "left";
+    const align = (_g = options.align) != null ? _g : "left";
+    const drawX = align === "center" ? x + maxWidth / 2 : align === "right" ? x + maxWidth : x;
+    ctx.textAlign = align;
     ctx.textBaseline = "top";
-    ctx.globalAlpha = (_h = options.alpha) != null ? _h : 1;
+    const prevAlpha = ctx.globalAlpha;
+    ctx.globalAlpha = prevAlpha * ((_h = options.alpha) != null ? _h : 1);
     let cursor = y;
     for (const line2 of lines) {
-      ctx.fillText(line2, x, cursor);
+      ctx.fillText(line2, drawX, cursor);
       cursor += lineHeight;
     }
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = prevAlpha;
     return cursor - y;
   }
 
@@ -2325,27 +2338,27 @@
     ctx.fillRect(0, 0, width, height);
   }
   function drawPanel(ctx, theme, rect, options = {}) {
-    var _a, _b, _c, _d;
-    const radius = (_a = options.radius) != null ? _a : 18;
+    var _a2, _b2, _c2, _d;
+    const radius = (_a2 = options.radius) != null ? _a2 : 18;
     if (options.elevated) {
       ctx.save();
       ctx.shadowColor = "rgba(0,0,0,0.45)";
       ctx.shadowBlur = 24;
       ctx.shadowOffsetY = 8;
-      ctx.fillStyle = (_b = options.fill) != null ? _b : theme.card;
+      ctx.fillStyle = (_b2 = options.fill) != null ? _b2 : theme.card;
       roundRectPath(ctx, rect.x, rect.y, rect.w, rect.h, radius);
       ctx.fill();
       ctx.restore();
     } else {
-      fillRoundRect(ctx, rect.x, rect.y, rect.w, rect.h, radius, (_c = options.fill) != null ? _c : theme.surface);
+      fillRoundRect(ctx, rect.x, rect.y, rect.w, rect.h, radius, (_c2 = options.fill) != null ? _c2 : theme.surface);
     }
     strokeRoundRect(ctx, rect.x, rect.y, rect.w, rect.h, radius, (_d = options.border) != null ? _d : theme.border, 1);
   }
   function drawButton(ctx, theme, rect, label, options = {}) {
-    var _a, _b, _c, _d, _e;
-    const kind = (_a = options.kind) != null ? _a : "primary";
-    const radius = (_b = options.radius) != null ? _b : 14;
-    const disabled = (_c = options.disabled) != null ? _c : false;
+    var _a2, _b2, _c2, _d, _e;
+    const kind = (_a2 = options.kind) != null ? _a2 : "primary";
+    const radius = (_b2 = options.radius) != null ? _b2 : 14;
+    const disabled = (_c2 = options.disabled) != null ? _c2 : false;
     ctx.save();
     ctx.globalAlpha = disabled ? 0.38 : 1;
     if (kind === "primary") {
@@ -2391,14 +2404,14 @@
     ctx.restore();
   }
   function drawIconButton(ctx, theme, x, y, size, icon, options = {}) {
-    var _a, _b, _c, _d, _e, _f;
-    const round = (_a = options.round) != null ? _a : true;
+    var _a2, _b2, _c2, _d, _e, _f;
+    const round = (_a2 = options.round) != null ? _a2 : true;
     if (round) {
-      ctx.fillStyle = (_b = options.bg) != null ? _b : theme.surfaceRaised;
+      ctx.fillStyle = (_b2 = options.bg) != null ? _b2 : theme.surfaceRaised;
       ctx.beginPath();
       ctx.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = (_c = options.border) != null ? _c : theme.border;
+      ctx.strokeStyle = (_c2 = options.border) != null ? _c2 : theme.border;
       ctx.lineWidth = 1;
       ctx.stroke();
     } else {
@@ -2635,9 +2648,10 @@
   }
   function moon(ctx) {
     ctx.beginPath();
-    ctx.arc(0.5, 0.5, 0.34, 0, Math.PI * 2);
-    ctx.arc(0.64, 0.4, 0.31, 0, Math.PI * 2, true);
-    ctx.fill("evenodd");
+    ctx.arc(0.5, 0.5, 0.36, 0.35, Math.PI * 1.78);
+    ctx.quadraticCurveTo(0.42, 0.45, 0.5 + Math.cos(0.35) * 0.36, 0.5 + Math.sin(0.35) * 0.36);
+    ctx.closePath();
+    ctx.fill();
   }
   function sparkle(ctx) {
     ctx.beginPath();
@@ -2790,7 +2804,7 @@
       this.pendingScroll = true;
     }
     render(ctx, app) {
-      var _a;
+      var _a2;
       const m = app.platform.metrics;
       const theme = app.theme;
       const progress = app.storage.getProgress();
@@ -2839,7 +2853,10 @@
       const firstRow = Math.max(0, Math.floor(this.scroll.offset / step) - 1);
       const lastRow = Math.min(rows - 1, Math.ceil((this.scroll.offset + (bottom - gridTop)) / step) + 1);
       this.hits.reset();
-      this.hits.add("level-back", 18, headerTop, 40, 40, () => app.back());
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, gridTop, m.width, bottom - gridTop);
+      ctx.clip();
       for (let row = firstRow; row <= lastRow; row++) {
         for (let col = 0; col < 4; col++) {
           const level = row * 4 + col + 1;
@@ -2893,17 +2910,7 @@
               maxWidth: cardW - 8
             });
             if (isCompleted) {
-              const starCount = (_a = stars[String(level)]) != null ? _a : 3;
-              drawStars(
-                ctx,
-                cardX + cardW / 2,
-                cardY + cardH - 18,
-                3,
-                9,
-                1,
-                "rgba(255,255,255,0.35)",
-                "rgba(255,255,255,0.12)"
-              );
+              const starCount = (_a2 = stars[String(level)]) != null ? _a2 : 3;
               drawStars(
                 ctx,
                 cardX + cardW / 2,
@@ -2912,7 +2919,7 @@
                 9,
                 1,
                 theme.accent,
-                "rgba(255,255,255,0.12)"
+                "rgba(255,255,255,0.18)"
               );
             }
           }
@@ -2921,6 +2928,8 @@
           }
         }
       }
+      ctx.restore();
+      this.hits.add("level-back", 18, headerTop, 40, 40, () => app.back());
     }
     onTap(x, y) {
       this.hits.tap(x, y);
@@ -2993,7 +3002,7 @@
       ctx.beginPath();
       ctx.rect(0, top, m.width, bottom - top);
       ctx.clip();
-      let y = top + this.scroll.offset + 4;
+      let y = top - this.scroll.offset + 4;
       const intro = wrapText(ctx, app.t("challengeIntro"), contentW, 12, 500, false);
       drawWrappedText(ctx, app.t("challengeIntro"), contentX, y, contentW, {
         size: 12,
@@ -3176,17 +3185,17 @@
     constructor(options) {
       this.name = "dialog";
       this.hits = new HitList();
-      var _a, _b, _c;
+      var _a2, _b2, _c2;
       this.title = options.title;
-      this.message = (_a = options.message) != null ? _a : "";
+      this.message = (_a2 = options.message) != null ? _a2 : "";
       this.icon = options.icon;
       this.iconColor = options.iconColor;
-      this.buttons = (_b = options.buttons) != null ? _b : [{ label: "OK", kind: "primary" }];
-      this.extraHeight = (_c = options.extraHeight) != null ? _c : 0;
+      this.buttons = (_b2 = options.buttons) != null ? _b2 : [{ label: "OK", kind: "primary" }];
+      this.extraHeight = (_c2 = options.extraHeight) != null ? _c2 : 0;
       this.renderExtra = options.renderExtra;
     }
     render(ctx, app) {
-      var _a, _b, _c, _d, _e;
+      var _a2, _b2, _c2, _d, _e;
       const metrics = app.platform.metrics;
       const panelW = Math.min(342, metrics.width - 36);
       const padding = 22;
@@ -3199,11 +3208,11 @@
       drawPanel(ctx, app.theme, { x, y, w: panelW, h: panelH }, { elevated: true, radius: 20 });
       let cursor = y + padding;
       if (this.icon) {
-        ctx.fillStyle = cssColor((_b = parseHexColor((_a = this.iconColor) != null ? _a : app.theme.accent)) != null ? _b : 8843085, 0.12);
+        ctx.fillStyle = cssColor((_b2 = parseHexColor((_a2 = this.iconColor) != null ? _a2 : app.theme.accent)) != null ? _b2 : 8843085, 0.12);
         ctx.beginPath();
         ctx.arc(x + panelW / 2, cursor + 23, 23, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = cssColor((_d = parseHexColor((_c = this.iconColor) != null ? _c : app.theme.accent)) != null ? _d : 8843085, 0.35);
+        ctx.strokeStyle = cssColor((_d = parseHexColor((_c2 = this.iconColor) != null ? _c2 : app.theme.accent)) != null ? _d : 8843085, 0.35);
         ctx.lineWidth = 1.2;
         ctx.stroke();
         drawIcon(
@@ -3243,19 +3252,19 @@
       this.hits.reset();
       const buttonW = panelW - padding * 2;
       this.buttons.forEach((button, index) => {
-        var _a2;
+        var _a3;
         const by = cursor + index * 56;
         drawButton(
           ctx,
           app.theme,
           { x: x + padding, y: by, w: buttonW, h: 46 },
           button.label,
-          { kind: (_a2 = button.kind) != null ? _a2 : index === 0 ? "primary" : "secondary" }
+          { kind: (_a3 = button.kind) != null ? _a3 : index === 0 ? "primary" : "secondary" }
         );
         this.hits.add(`dialog-${index}`, x + padding, by, buttonW, 46, () => {
-          var _a3;
+          var _a4;
           if (!button.keepOpen) app.closeModal();
-          (_a3 = button.onClick) == null ? void 0 : _a3.call(button);
+          (_a4 = button.onClick) == null ? void 0 : _a4.call(button);
         });
       });
     }
@@ -3589,10 +3598,10 @@
       this.name = "profile-editor";
       this.hits = new HitList();
       this.focused = false;
-      var _a, _b;
+      var _a2, _b2;
       this.existing = existing;
-      this.profileName = (_a = existing == null ? void 0 : existing.name) != null ? _a : "";
-      this.emoji = (_b = existing == null ? void 0 : existing.avatarEmoji) != null ? _b : AVATAR_EMOJIS[0];
+      this.profileName = (_a2 = existing == null ? void 0 : existing.name) != null ? _a2 : "";
+      this.emoji = (_b2 = existing == null ? void 0 : existing.avatarEmoji) != null ? _b2 : AVATAR_EMOJIS[0];
     }
     render(ctx, app) {
       const m = app.platform.metrics;
@@ -3786,10 +3795,10 @@ ${app.t(
       this.hits = new HitList();
       this.sliderRects = [];
       this.activeSlider = null;
-      var _a, _b;
+      var _a2, _b2;
       this.slot = slot;
-      this.color = (_a = parseHexColor(colorHex)) != null ? _a : 16777215;
-      this.iconColor = (_b = normalizeHex(iconColor)) != null ? _b : contrastIconColor(this.color);
+      this.color = (_a2 = parseHexColor(colorHex)) != null ? _a2 : 16777215;
+      this.iconColor = (_b2 = normalizeHex(iconColor)) != null ? _b2 : contrastIconColor(this.color);
       this.hsl = rgbToHsl(this.color);
       this.hexText = toHex(this.color).slice(1);
     }
@@ -3909,12 +3918,12 @@ ${app.t(
       const cols = 8;
       const gridTop = slidersY + 128;
       PRESET_COLORS.forEach((hex, index) => {
-        var _a;
+        var _a2;
         const col = index % cols;
         const row = Math.floor(index / cols);
         const sx = boxX + col * (swatch + gap);
         const sy = gridTop + row * (swatch + gap);
-        const rgb = (_a = parseHexColor(hex)) != null ? _a : 0;
+        const rgb = (_a2 = parseHexColor(hex)) != null ? _a2 : 0;
         ctx.fillStyle = hex;
         ctx.beginPath();
         ctx.arc(sx + swatch / 2, sy + swatch / 2, swatch / 2, 0, Math.PI * 2);
@@ -3936,9 +3945,9 @@ ${app.t(
         fontSize: 12
       });
       this.hits.add("color-default", boxX, actionsY, 80, 38, () => {
-        var _a, _b;
-        const defaultHex = (_a = DEFAULT_WATER_COLORS[this.slot]) != null ? _a : "#FFFFFF";
-        const rgb = (_b = parseHexColor(defaultHex)) != null ? _b : 16777215;
+        var _a2, _b2;
+        const defaultHex = (_a2 = DEFAULT_WATER_COLORS[this.slot]) != null ? _a2 : "#FFFFFF";
+        const rgb = (_b2 = parseHexColor(defaultHex)) != null ? _b2 : 16777215;
         this.setColor(rgb);
         this.iconColor = contrastIconColor(rgb);
       });
@@ -3964,8 +3973,8 @@ ${app.t(
       );
     }
     drawIconChoice(ctx, app, x, y, w, color, label) {
-      var _a, _b;
-      const selected = ((_a = parseHexColor(this.iconColor)) != null ? _a : 16777215) === ((_b = parseHexColor(color)) != null ? _b : 0);
+      var _a2, _b2;
+      const selected = ((_a2 = parseHexColor(this.iconColor)) != null ? _a2 : 16777215) === ((_b2 = parseHexColor(color)) != null ? _b2 : 0);
       fillRoundRect(ctx, x, y, w, 30, 9, selected ? app.theme.accentSoft : app.theme.surfaceRaised);
       strokeRoundRect(ctx, x, y, w, 30, 9, selected ? app.theme.accent : app.theme.border, selected ? 1.3 : 1);
       ctx.fillStyle = color;
@@ -3993,8 +4002,9 @@ ${app.t(
         maxWidth: 66,
         display: false
       });
-      const barX = x + 70;
-      const barW = w - 70;
+      const barX = x + 64;
+      const valueW = 42;
+      const barW = Math.max(40, w - 64 - valueW);
       const barY = y + 6;
       const barH = 10;
       if (key === "h") {
@@ -4035,7 +4045,7 @@ ${app.t(
         maxWidth: 56,
         display: false
       });
-      this.sliderRects.push({ key, x: barX - 6, y: barY - 8, w: barW + 12, h: barH + 16 });
+      this.sliderRects.push({ key, x: barX - 6, y: barY - 8, w: barW + 12, h: barH + 16, trackX: barX, trackW: barW });
     }
     onTap(x, y) {
       this.hits.tap(x, y);
@@ -4058,7 +4068,7 @@ ${app.t(
     updateSlider(x, _y) {
       const rect = this.sliderRects.find((entry) => entry.key === this.activeSlider);
       if (!rect) return;
-      const ratio = Math.max(0, Math.min(1, (x - rect.x) / rect.w));
+      const ratio = Math.max(0, Math.min(1, (x - rect.trackX) / rect.trackW));
       if (this.activeSlider === "h") this.hsl = __spreadProps(__spreadValues({}, this.hsl), { h: ratio * 360 });
       else if (this.activeSlider === "s") this.hsl = __spreadProps(__spreadValues({}, this.hsl), { s: ratio });
       else if (this.activeSlider === "l") this.hsl = __spreadProps(__spreadValues({}, this.hsl), { l: ratio });
@@ -4095,7 +4105,7 @@ ${app.t(
       );
     }
     apply(app) {
-      var _a;
+      var _a2;
       if (this.hexText.length !== 6) {
         app.showToast(app.t("invalidHex"));
         return;
@@ -4105,7 +4115,7 @@ ${app.t(
       const colors = settings.waterColors.slice();
       const icons = settings.waterIconColors.slice();
       colors[this.slot] = toHex(this.color);
-      icons[this.slot] = (_a = normalizeHex(this.iconColor)) != null ? _a : contrastIconColor(this.color);
+      icons[this.slot] = (_a2 = normalizeHex(this.iconColor)) != null ? _a2 : contrastIconColor(this.color);
       app.storage.updateSettings({ waterColors: colors, waterIconColors: icons });
       app.closeModal();
       app.showToast(app.t("colorApplied"));
@@ -4276,8 +4286,8 @@ ${app.t(
       app.storage.updateSettings({
         waterColors: colors,
         waterIconColors: colors.map((hex) => {
-          var _a;
-          return contrastIconColor((_a = parseHexColor(hex)) != null ? _a : 16777215);
+          var _a2;
+          return contrastIconColor((_a2 = parseHexColor(hex)) != null ? _a2 : 16777215);
         })
       });
       app.closeModal();
@@ -4296,7 +4306,8 @@ ${app.t(
     const total = size * 3 + gap * 2;
     let cx = x + (width - total) / 2 + size / 2;
     for (let i = 0; i < 3; i++) {
-      drawIcon(ctx, "star", cx - size / 2, y + (i === 1 ? -2 : 2), i === 1 ? size + 6 : size, i < stars ? app.theme.accent : "#33333A");
+      const starSize = i === 1 ? size + 6 : size;
+      drawIcon(ctx, "star", cx - starSize / 2, y + (i === 1 ? -2 : 2), starSize, i < stars ? app.theme.accent : "#33333A");
       cx += size + gap;
     }
   }
@@ -4361,7 +4372,7 @@ ${app.t(
       ctx.beginPath();
       ctx.rect(0, top, m.width, bottom - top);
       ctx.clip();
-      let y = top + this.scroll.offset + 6;
+      let y = top - this.scroll.offset + 6;
       drawSectionHeader(
         ctx,
         theme,
@@ -4377,13 +4388,13 @@ ${app.t(
       const swatchCell = (contentW - themeGap * (themeCols - 1)) / themeCols;
       const swatchSize = Math.min(40, swatchCell - 6);
       THEMES.forEach((pack, index) => {
-        var _a;
+        var _a2;
         const col = index % themeCols;
         const row = Math.floor(index / themeCols);
         const cx = contentX + col * (swatchCell + themeGap) + swatchCell / 2;
         const cy = y + row * 54 + swatchSize / 2 + 4;
         const active = settings.themePack === pack.id;
-        const packAccent = (_a = parseHexColor(pack.accent)) != null ? _a : 8843085;
+        const packAccent = (_a2 = parseHexColor(pack.accent)) != null ? _a2 : 8843085;
         ctx.fillStyle = pack.bg;
         ctx.beginPath();
         ctx.arc(cx, cy, swatchSize / 2, 0, Math.PI * 2);
@@ -4423,7 +4434,7 @@ ${app.t(
         align: "center",
         maxWidth: jsonW - 6
       });
-      drawText(ctx, app.t("resetAll"), contentX + contentW - resetW, y + 1, {
+      drawText(ctx, app.t("resetAll"), contentX + contentW, y + 1, {
         size: 9,
         weight: 700,
         color: theme.subtext,
@@ -4444,8 +4455,8 @@ ${app.t(
           waterColors: DEFAULT_WATER_COLORS.slice(),
           waterIconColors: DEFAULT_WATER_COLORS.map(
             (hex) => {
-              var _a;
-              return contrastIconColor((_a = parseHexColor(hex)) != null ? _a : 16777215);
+              var _a2;
+              return contrastIconColor((_a2 = parseHexColor(hex)) != null ? _a2 : 16777215);
             }
           )
         });
@@ -4457,14 +4468,14 @@ ${app.t(
       const colorCellW = (contentW - colorGap * (colorCols - 1)) / colorCols;
       const colorCellH = 76;
       settings.waterColors.forEach((hex, index) => {
-        var _a, _b;
+        var _a2, _b2;
         const col = index % colorCols;
         const row = Math.floor(index / colorCols);
         const cx = contentX + col * (colorCellW + colorGap);
         const cy = y + row * (colorCellH + colorGap);
         fillRoundRect(ctx, cx, cy, colorCellW, colorCellH, 12, theme.surface);
         strokeRoundRect(ctx, cx, cy, colorCellW, colorCellH, 12, theme.border, 1);
-        const rgb = (_a = parseHexColor(hex)) != null ? _a : 16777215;
+        const rgb = (_a2 = parseHexColor(hex)) != null ? _a2 : 16777215;
         ctx.fillStyle = hex;
         ctx.beginPath();
         ctx.arc(cx + colorCellW / 2, cy + 27, 17, 0, Math.PI * 2);
@@ -4475,7 +4486,7 @@ ${app.t(
           cx + colorCellW / 2,
           cy + 27,
           15,
-          (_b = settings.waterIconColors[index]) != null ? _b : contrastIconColor(rgb),
+          (_b2 = settings.waterIconColors[index]) != null ? _b2 : contrastIconColor(rgb),
           0.92
         );
         drawText(ctx, hex, cx + colorCellW / 2, cy + 56, {
@@ -4487,12 +4498,12 @@ ${app.t(
           display: false
         });
         addHit(`liquid-${index}`, cx, cy, colorCellW, colorCellH, () => {
-          var _a2;
+          var _a3;
           app.showModal(
             new ColorEditorModal(
               index,
               settings.waterColors[index],
-              (_a2 = settings.waterIconColors[index]) != null ? _a2 : contrastIconColor(rgb)
+              (_a3 = settings.waterIconColors[index]) != null ? _a3 : contrastIconColor(rgb)
             )
           );
         });
@@ -4584,7 +4595,7 @@ ${app.t(
           ctx,
           theme,
           { x: contentX + 12, y: btnY, w: contentW - 24 - removeW - (hasImage ? 8 : 0), h: 36 },
-          hasImage ? app.t("chooseImage") : app.t("chooseImage"),
+          app.t("chooseImage"),
           { kind: "secondary", fontSize: 12, icon: "image" }
         );
         addHit(
@@ -4707,9 +4718,13 @@ ${app.t(
       const contentHeight = heights.reduce((sum, height) => sum + height + 12, 0) + 8;
       this.scroll.configure(top, bottom);
       this.scroll.setContent(contentHeight);
-      let y = top + this.scroll.offset + 4;
+      let y = top - this.scroll.offset + 4;
       this.hits.reset();
       this.hits.add("howto-back", 18, headerTop, 40, 40, () => app.back());
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, top, m.width, bottom - top);
+      ctx.clip();
       cards.forEach((card, index) => {
         const cardH = heights[index];
         if (y + cardH > top - 2 && y < bottom + 2) {
@@ -4746,6 +4761,7 @@ ${app.t(
         }
         y += cardH + 12;
       });
+      ctx.restore();
       const buttonY = m.height - m.safeBottom - 64;
       drawButton(
         ctx,
@@ -4778,7 +4794,7 @@ ${app.t(
       this.scroll = new ScrollArea();
     }
     render(ctx, app) {
-      var _a;
+      var _a2;
       const m = app.platform.metrics;
       const theme = app.theme;
       const settings = app.getSettings();
@@ -4973,7 +4989,7 @@ ${app.t(
       ctx.beginPath();
       ctx.rect(0, top, m.width, bottom - top);
       ctx.clip();
-      let y = top + this.scroll.offset + 6;
+      let y = top - this.scroll.offset + 6;
       const rowX = 18;
       const rowW = m.width - 36;
       for (const row of rows) {
@@ -5013,7 +5029,7 @@ ${app.t(
           });
           ctx.restore();
           if (row.toggle) {
-            drawToggle(ctx, theme, rowX + rowW - 62, y + 28, (_a = row.value) != null ? _a : false, !row.disabled);
+            drawToggle(ctx, theme, rowX + rowW - 62, y + 28, (_a2 = row.value) != null ? _a2 : false, !row.disabled);
           } else if (row.trailingText) {
             const pillW = 54;
             fillRoundRect(ctx, rowX + rowW - pillW - 14, y + 28, pillW, 26, 13, theme.surfaceRaised);
@@ -5121,7 +5137,7 @@ ${app.t(
       const contentHeight = 548;
       this.scroll.configure(contentTop, bottom);
       this.scroll.setContent(contentHeight);
-      const baseY = contentTop + this.scroll.offset;
+      const baseY = contentTop - this.scroll.offset;
       ctx.fillStyle = theme.surfaceRaised;
       const chipW = Math.min(190, 90 + profile.name.length * 12);
       fillRoundRect(ctx, 20, top, chipW, 40, 20, theme.surfaceRaised);
@@ -5377,10 +5393,10 @@ ${app.t(
     return scored.map((entry) => entry.move);
   }
   function createSolverTask(initialTubes, options = {}) {
-    var _a, _b, _c;
-    const maxVisited = Math.max(1, Math.floor((_a = options.maxVisited) != null ? _a : 15e4));
-    const maxDepth = Math.max(1, Math.floor((_b = options.maxDepth) != null ? _b : 150));
-    const deadlineMs = Math.max(1, (_c = options.deadlineMs) != null ? _c : 4e3);
+    var _a2, _b2, _c2;
+    const maxVisited = Math.max(1, Math.floor((_a2 = options.maxVisited) != null ? _a2 : 15e4));
+    const maxDepth = Math.max(1, Math.floor((_b2 = options.maxDepth) != null ? _b2 : 150));
+    const deadlineMs = Math.max(1, (_c2 = options.deadlineMs) != null ? _c2 : 4e3);
     const startTime = Date.now();
     const visited = /* @__PURE__ */ new Set();
     let nodes = 0;
@@ -5496,9 +5512,9 @@ ${app.t(
       return { levelNumber: level, tubes, optimalMoves: predefinedOptimalMoves(colorCount, capacity, seed) };
     }
     generateRandom(options) {
-      var _a;
+      var _a2;
       const colorCount = Math.max(1, Math.min(MAX_COLORS, Math.floor(options.colorCount)));
-      const capacity = Math.max(4, Math.min(6, Math.floor((_a = options.capacity) != null ? _a : 4)));
+      const capacity = Math.max(4, Math.min(6, Math.floor((_a2 = options.capacity) != null ? _a2 : 4)));
       const seed = options.seed >>> 0;
       const random = new Mulberry32(seed);
       const tubeCount = colorCount + getVacantCount(colorCount);
@@ -5549,13 +5565,14 @@ ${app.t(
         for (let i = colorCount; i < tubeCount; i++) {
           tubes2.push({ colors: [], capacity });
         }
+        if (tubesAreComplete(tubes2)) continue;
         const solution = solveSync(tubes2, {
           maxVisited: VERIFY_NODE_BUDGET,
           maxDepth: 150,
           // Deterministic: effectively no wall-clock cutoff during generation.
           deadlineMs: 1e9
         });
-        if (solution !== null) return tubes2;
+        if (solution !== null && solution.length > 0) return tubes2;
       }
       const tubes = [];
       for (const color of colors) {
@@ -5843,7 +5860,7 @@ ${app.t(
     return [4, 5];
   }
   function computeTubeLayout(options) {
-    var _a;
+    var _a2;
     const width = Math.max(1, options.width);
     const height = Math.max(1, options.height);
     const tubeCount = Math.max(1, options.tubeCount);
@@ -5918,7 +5935,7 @@ ${app.t(
       }
     }
     if (best) return best;
-    const rows = (_a = candidateRows(tubeCount, capacity).slice(-1)[0]) != null ? _a : 1;
+    const rows = (_a2 = candidateRows(tubeCount, capacity).slice(-1)[0]) != null ? _a2 : 1;
     const base = Math.max(1, Math.floor(tubeCount / rows));
     const rem = tubeCount % rows;
     const rowCounts = Array.from({ length: rows }, (_, i) => base + (i < rem ? 1 : 0));
@@ -5973,9 +5990,9 @@ ${app.t(
     ctx.closePath();
   }
   function colorForCell(tube, index, deltaColor) {
-    var _a;
+    var _a2;
     if (index < tube.colors.length) return tube.colors[index];
-    return (_a = deltaColor != null ? deltaColor : tube.colors[tube.colors.length - 1]) != null ? _a : 0;
+    return (_a2 = deltaColor != null ? deltaColor : tube.colors[tube.colors.length - 1]) != null ? _a2 : 0;
   }
   function isMaskedCell(tube, index, superHard) {
     if (!superHard) return false;
@@ -5991,7 +6008,7 @@ ${app.t(
     };
   }
   function renderTube(ctx, options) {
-    var _a, _b, _c, _d;
+    var _a2, _b2, _c2, _d;
     const {
       tube,
       x,
@@ -6038,8 +6055,8 @@ ${app.t(
         const cellTop = cellBottom - segmentHeight * fraction;
         const slot = colorForCell(tube, i, deltaColor);
         const masked = isMaskedCell(tube, i, superHard);
-        const baseHex = masked ? "#F2F5F8" : (_a = waterColors[slot]) != null ? _a : "#FFFFFF";
-        const base = (_b = parseHexColor(baseHex)) != null ? _b : 16777215;
+        const baseHex = masked ? "#F2F5F8" : (_a2 = waterColors[slot]) != null ? _a2 : "#FFFFFF";
+        const base = (_b2 = parseHexColor(baseHex)) != null ? _b2 : 16777215;
         const highlight = cssColor(base, 1);
         const light = cssColor(base, 1);
         ctx.beginPath();
@@ -6093,7 +6110,7 @@ ${app.t(
           if (iconSize < 5) continue;
           const cx = x + w / 2;
           const cy = y + bottom - (i + 0.5) * segmentHeight;
-          const iconColor = (_c = iconColors[slot]) != null ? _c : "#FFFFFF";
+          const iconColor = (_c2 = iconColors[slot]) != null ? _c2 : "#FFFFFF";
           const iconIsLight = isLight((_d = parseHexColor(iconColor)) != null ? _d : 16777215);
           ctx.fillStyle = iconIsLight ? "rgba(0,0,0,0.16)" : "rgba(255,255,255,0.16)";
           ctx.beginPath();
@@ -6315,7 +6332,7 @@ ${app.t(
       app.platform.hideKeyboard();
     }
     initialize(app) {
-      var _a, _b, _c, _d, _e;
+      var _a2, _b2, _c2, _d, _e;
       const settings = app.getSettings();
       this.instant = settings.instantPouringEnabled;
       this.sound = settings.soundEffectsEnabled && !this.instant;
@@ -6327,11 +6344,11 @@ ${app.t(
       this.platformAudio(app);
       if (this.options.mode === "random") {
         this.mode = "random";
-        const config = getDifficulty((_a = this.options.difficulty) != null ? _a : "Easy");
+        const config = getDifficulty((_a2 = this.options.difficulty) != null ? _a2 : "Easy");
         this.difficulty = config.id;
         this.colorCount = config.colorCount;
         this.capacity = config.capacity;
-        this.seed = (_b = this.options.seed) != null ? _b : createRandomSeed();
+        this.seed = (_b2 = this.options.seed) != null ? _b2 : createRandomSeed();
         this.levelNumber = -1;
         this.level = this.generator.generateRandom({
           colorCount: this.colorCount,
@@ -6340,7 +6357,7 @@ ${app.t(
         });
       } else {
         this.mode = "level";
-        this.levelNumber = Math.max(1, Math.floor((_c = this.options.levelNumber) != null ? _c : 1));
+        this.levelNumber = Math.max(1, Math.floor((_c2 = this.options.levelNumber) != null ? _c2 : 1));
         this.seed = this.levelNumber;
         this.colorCount = getLevelColorCount(this.levelNumber);
         this.capacity = getLevelCapacity(this.levelNumber);
@@ -6696,13 +6713,13 @@ ${app.t(
       );
     }
     spawnVictoryBurst(index, app) {
-      var _a, _b, _c;
+      var _a2, _b2, _c2;
       if (!this.layout || index < 0 || index >= this.layout.positions.length) return;
       const pos = this.layout.positions[index];
       const cx = this.originX + pos.x + pos.w / 2;
       const cy = this.originY + pos.y + pos.h / 2;
       const settings = app.getSettings();
-      const color = (_c = settings.waterColors[(_b = (_a = this.model.tubes[index]) == null ? void 0 : _a.colors[0]) != null ? _b : 0]) != null ? _c : "#FFFFFF";
+      const color = (_c2 = settings.waterColors[(_b2 = (_a2 = this.model.tubes[index]) == null ? void 0 : _a2.colors[0]) != null ? _b2 : 0]) != null ? _c2 : "#FFFFFF";
       for (let i = 0; i < 28; i++) {
         const speed = 70 + Math.random() * 180;
         const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.5;
@@ -6791,22 +6808,22 @@ ${app.t(
       ctx.fillRect(0, 0, width, height);
     }
     drawTubes(ctx, app, settings) {
-      var _a, _b, _c, _d, _e;
+      var _a2, _b2, _c2, _d, _e;
       if (!this.layout) return;
       const positions = this.layout.positions;
       const tubes = this.model.tubes;
       const anim = this.pourAnim;
       const progress = anim ? Math.min(1, anim.elapsed / anim.duration) : 1;
       const eased = progress * progress * (3 - 2 * progress);
-      const fromIndex = (_a = anim == null ? void 0 : anim.intent.fromIndex) != null ? _a : -1;
-      const toIndex = (_b = anim == null ? void 0 : anim.intent.toIndex) != null ? _b : -1;
+      const fromIndex = (_a2 = anim == null ? void 0 : anim.intent.fromIndex) != null ? _a2 : -1;
+      const toIndex = (_b2 = anim == null ? void 0 : anim.intent.toIndex) != null ? _b2 : -1;
       const renderSingle = (index, delta = 0, deltaColor) => {
-        var _a2, _b2;
+        var _a3, _b3;
         const pos = positions[index];
         if (!pos) return;
         const selected = this.model.selected === index && !anim;
-        const hintSource = ((_a2 = this.hint) == null ? void 0 : _a2.from) === index;
-        const hintTarget = ((_b2 = this.hint) == null ? void 0 : _b2.to) === index;
+        const hintSource = ((_a3 = this.hint) == null ? void 0 : _a3.from) === index;
+        const hintTarget = ((_b3 = this.hint) == null ? void 0 : _b3.to) === index;
         let offsetY = 0;
         if (selected) offsetY = this.instant ? -12 : -12 + Math.sin(this.screenTime * 6) * 2;
         else if (hintSource) offsetY = -8;
@@ -6885,7 +6902,7 @@ ${app.t(
         const targetY = this.originY + toPos.y + 3;
         const controlX = (mouth.x + targetX) / 2;
         const controlY = Math.min(mouth.y, targetY) - Math.max(16, Math.abs(targetY - mouth.y) * 0.25);
-        const color = (_c = settings.waterColors[anim.intent.color]) != null ? _c : "#FFFFFF";
+        const color = (_c2 = settings.waterColors[anim.intent.color]) != null ? _c2 : "#FFFFFF";
         const alpha = Math.sin(Math.min(1, progress) * Math.PI);
         ctx.save();
         ctx.globalAlpha = alpha;
@@ -6916,14 +6933,14 @@ ${app.t(
       }
     }
     drawParticles(ctx) {
-      var _a;
+      var _a2;
       for (const particle of this.particles) {
         const progress = Math.min(1, particle.life / particle.maxLife);
         const alpha = 1 - progress;
         ctx.save();
         ctx.translate(particle.x, particle.y);
         ctx.rotate(particle.angle);
-        const color = cssColor((_a = parseHexColor(particle.color)) != null ? _a : 16777215, alpha);
+        const color = cssColor((_a2 = parseHexColor(particle.color)) != null ? _a2 : 16777215, alpha);
         if (particle.star) {
           drawStar(ctx, 0, 0, particle.size, particle.size * 0.42, color);
         } else {
@@ -7065,7 +7082,7 @@ ${app.t(
 
   // src/ui/app.ts
   var WaterSortApp = class {
-    constructor(platform) {
+    constructor(platform2) {
       this.version = "1.0.0";
       this.stack = [];
       this.modal = null;
@@ -7089,9 +7106,9 @@ ${app.t(
         const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (callback) => setTimeout(() => callback(Date.now()), 16);
         raf(() => this.loop());
       };
-      this.platform = platform;
-      this.storage = new StorageRepository(platform.getStorage());
-      const loadedFont = platform.loadDisplayFont();
+      this.platform = platform2;
+      this.storage = new StorageRepository(platform2.getStorage());
+      const loadedFont = platform2.loadDisplayFont();
       setDisplayFontFamily(loadedFont);
       this._theme = buildUiTheme(this.storage.getSettings().themePack);
     }
@@ -7117,11 +7134,11 @@ ${app.t(
       this._theme = buildUiTheme(this.storage.getSettings().themePack);
     }
     start() {
-      var _a, _b;
+      var _a2, _b2;
       if (this.started) return;
       this.started = true;
       this.current = new HomeScreen();
-      (_b = (_a = this.current).onShow) == null ? void 0 : _b.call(_a, this);
+      (_b2 = (_a2 = this.current).onShow) == null ? void 0 : _b2.call(_a2, this);
       this.platform.bindTouch({
         start: (x, y) => this.onTouchStart(x, y),
         move: (x, y) => this.onTouchMove(x, y),
@@ -7134,12 +7151,12 @@ ${app.t(
       this.loop();
     }
     update(dt) {
-      var _a, _b, _c, _d;
+      var _a2, _b2, _c2, _d;
       if (this.storage.getSettings().themePack !== this._theme.id) {
         this._theme = buildUiTheme(this.storage.getSettings().themePack);
       }
-      (_b = (_a = this.current).update) == null ? void 0 : _b.call(_a, dt, this);
-      (_d = (_c = this.modal) == null ? void 0 : _c.update) == null ? void 0 : _d.call(_c, dt, this);
+      (_b2 = (_a2 = this.current).update) == null ? void 0 : _b2.call(_a2, dt, this);
+      (_d = (_c2 = this.modal) == null ? void 0 : _c2.update) == null ? void 0 : _d.call(_c2, dt, this);
       const now = this.platform.now();
       this.ripples = this.ripples.filter((ripple) => now - ripple.start < 360);
     }
@@ -7244,17 +7261,17 @@ ${app.t(
       ctx.closePath();
     }
     onTouchStart(x, y) {
-      var _a, _b, _c, _d;
+      var _a2, _b2, _c2, _d;
       this.touchActive = true;
       this.touchStartX = x;
       this.touchStartY = y;
       this.touchStartTime = this.platform.now();
       this.dragging = false;
-      if (this.modal) (_b = (_a = this.modal).onDragStart) == null ? void 0 : _b.call(_a, x, y, this);
-      else (_d = (_c = this.current).onDragStart) == null ? void 0 : _d.call(_c, x, y, this);
+      if (this.modal) (_b2 = (_a2 = this.modal).onDragStart) == null ? void 0 : _b2.call(_a2, x, y, this);
+      else (_d = (_c2 = this.current).onDragStart) == null ? void 0 : _d.call(_c2, x, y, this);
     }
     onTouchMove(x, y) {
-      var _a, _b, _c, _d;
+      var _a2, _b2, _c2, _d;
       if (!this.touchActive) return;
       if (!this.dragging) {
         const dx = x - this.touchStartX;
@@ -7262,16 +7279,16 @@ ${app.t(
         if (dx * dx + dy * dy > 64) this.dragging = true;
       }
       if (this.dragging) {
-        if (this.modal) (_b = (_a = this.modal).onDragMove) == null ? void 0 : _b.call(_a, x, y, this);
-        else (_d = (_c = this.current).onDragMove) == null ? void 0 : _d.call(_c, x, y, this);
+        if (this.modal) (_b2 = (_a2 = this.modal).onDragMove) == null ? void 0 : _b2.call(_a2, x, y, this);
+        else (_d = (_c2 = this.current).onDragMove) == null ? void 0 : _d.call(_c2, x, y, this);
       }
     }
     onTouchEnd(x, y) {
-      var _a, _b, _c, _d;
+      var _a2, _b2, _c2, _d;
       if (!this.touchActive) return;
       this.touchActive = false;
-      if (this.modal) (_b = (_a = this.modal).onDragEnd) == null ? void 0 : _b.call(_a, x, y, this);
-      else (_d = (_c = this.current).onDragEnd) == null ? void 0 : _d.call(_c, x, y, this);
+      if (this.modal) (_b2 = (_a2 = this.modal).onDragEnd) == null ? void 0 : _b2.call(_a2, x, y, this);
+      else (_d = (_c2 = this.current).onDragEnd) == null ? void 0 : _d.call(_c2, x, y, this);
       const elapsed = this.platform.now() - this.touchStartTime;
       if (!this.dragging && elapsed < 700) {
         this.ripples.push({ x, y, start: this.platform.now() });
@@ -7281,62 +7298,62 @@ ${app.t(
       this.dragging = false;
     }
     handleHide() {
-      var _a, _b, _c, _d;
-      (_b = (_a = this.modal) == null ? void 0 : _a.onHide) == null ? void 0 : _b.call(_a, this);
-      (_d = (_c = this.current).onHide) == null ? void 0 : _d.call(_c, this);
+      var _a2, _b2, _c2, _d;
+      (_b2 = (_a2 = this.modal) == null ? void 0 : _a2.onHide) == null ? void 0 : _b2.call(_a2, this);
+      (_d = (_c2 = this.current).onHide) == null ? void 0 : _d.call(_c2, this);
       this.platform.audio.stopAll();
       this.platform.hideKeyboard();
     }
     handleShow() {
-      var _a, _b, _c, _d;
-      (_b = (_a = this.current).onShow) == null ? void 0 : _b.call(_a, this);
-      (_d = (_c = this.modal) == null ? void 0 : _c.onShow) == null ? void 0 : _d.call(_c, this);
+      var _a2, _b2, _c2, _d;
+      (_b2 = (_a2 = this.current).onShow) == null ? void 0 : _b2.call(_a2, this);
+      (_d = (_c2 = this.modal) == null ? void 0 : _c2.onShow) == null ? void 0 : _d.call(_c2, this);
       this.lastTime = this.platform.now();
     }
     navigate(screen) {
-      var _a, _b, _c, _d;
+      var _a2, _b2, _c2, _d;
       if (this.current) {
-        (_b = (_a = this.current).onHide) == null ? void 0 : _b.call(_a, this);
+        (_b2 = (_a2 = this.current).onHide) == null ? void 0 : _b2.call(_a2, this);
         this.stack.push(this.current);
       }
       this.current = screen;
       this.modal = null;
-      (_d = (_c = this.current).onShow) == null ? void 0 : _d.call(_c, this);
+      (_d = (_c2 = this.current).onShow) == null ? void 0 : _d.call(_c2, this);
     }
     replace(screen) {
-      var _a, _b, _c, _d;
-      (_b = (_a = this.current).onHide) == null ? void 0 : _b.call(_a, this);
+      var _a2, _b2, _c2, _d;
+      (_b2 = (_a2 = this.current).onHide) == null ? void 0 : _b2.call(_a2, this);
       this.current = screen;
       this.modal = null;
-      (_d = (_c = this.current).onShow) == null ? void 0 : _d.call(_c, this);
+      (_d = (_c2 = this.current).onShow) == null ? void 0 : _d.call(_c2, this);
     }
     back() {
-      var _a, _b, _c, _d;
-      (_b = (_a = this.current).onHide) == null ? void 0 : _b.call(_a, this);
+      var _a2, _b2, _c2, _d;
+      (_b2 = (_a2 = this.current).onHide) == null ? void 0 : _b2.call(_a2, this);
       const previous = this.stack.pop();
       this.current = previous != null ? previous : new HomeScreen();
       this.modal = null;
-      (_d = (_c = this.current).onShow) == null ? void 0 : _d.call(_c, this);
+      (_d = (_c2 = this.current).onShow) == null ? void 0 : _d.call(_c2, this);
     }
     goHome() {
-      var _a, _b, _c, _d;
-      (_b = (_a = this.current).onHide) == null ? void 0 : _b.call(_a, this);
+      var _a2, _b2, _c2, _d;
+      (_b2 = (_a2 = this.current).onHide) == null ? void 0 : _b2.call(_a2, this);
       this.stack = [];
       this.current = new HomeScreen();
       this.modal = null;
-      (_d = (_c = this.current).onShow) == null ? void 0 : _d.call(_c, this);
+      (_d = (_c2 = this.current).onShow) == null ? void 0 : _d.call(_c2, this);
     }
     showModal(modal) {
-      var _a, _b, _c, _d;
-      (_b = (_a = this.modal) == null ? void 0 : _a.onHide) == null ? void 0 : _b.call(_a, this);
+      var _a2, _b2, _c2, _d;
+      (_b2 = (_a2 = this.modal) == null ? void 0 : _a2.onHide) == null ? void 0 : _b2.call(_a2, this);
       this.platform.hideKeyboard();
       this.modal = modal;
       this.modalStartedAt = this.platform.now();
-      (_d = (_c = this.modal).onShow) == null ? void 0 : _d.call(_c, this);
+      (_d = (_c2 = this.modal).onShow) == null ? void 0 : _d.call(_c2, this);
     }
     closeModal() {
-      var _a, _b;
-      (_b = (_a = this.modal) == null ? void 0 : _a.onHide) == null ? void 0 : _b.call(_a, this);
+      var _a2, _b2;
+      (_b2 = (_a2 = this.modal) == null ? void 0 : _a2.onHide) == null ? void 0 : _b2.call(_a2, this);
       this.modal = null;
       this.platform.hideKeyboard();
     }
@@ -7357,13 +7374,13 @@ ${app.t(
       this.navigate(new GameScreen({ mode: "random", difficulty, seed }));
     }
     startSavedGame() {
-      var _a;
+      var _a2;
       const saved = this.storage.getActiveGame();
       if (!saved) {
         this.startLevel(this.storage.getProgress().currentLevel);
         return;
       }
-      const options = saved.mode === "level" ? { mode: "level", levelNumber: saved.levelNumber } : { mode: "random", difficulty: (_a = saved.difficulty) != null ? _a : "Easy", seed: saved.seed };
+      const options = saved.mode === "level" ? { mode: "level", levelNumber: saved.levelNumber } : { mode: "random", difficulty: (_a2 = saved.difficulty) != null ? _a2 : "Easy", seed: saved.seed };
       this.navigate(new GameScreen(options));
     }
     openRandomDifficulty() {
@@ -7372,27 +7389,29 @@ ${app.t(
   };
 
   // src/bootstrap/main.ts
+  var platform = null;
+  var _a, _b, _c;
   try {
-    const platform = createWechatPlatform();
+    platform = createWechatPlatform();
     const app = new WaterSortApp(platform);
     app.start();
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    if (typeof wx !== "undefined" && typeof wx.createCanvas === "function") {
-      const canvas = wx.createCanvas();
-      const ctx = canvas.getContext("2d");
-      if (ctx) {
-        ctx.fillStyle = "#121212";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = "#FFFFFF";
-        ctx.font = "16px sans-serif";
-        ctx.fillText(translate("zh", "appTitle"), 24, 60);
-        ctx.fillStyle = "#FF5A6E";
-        ctx.font = "12px sans-serif";
-        ctx.fillText(translate("zh", "unsupported"), 24, 84);
-        ctx.fillStyle = "#8E8E9D";
-        ctx.fillText(message.slice(0, 180), 24, 104);
-      }
+    const canvas = (_a = platform == null ? void 0 : platform.canvas) != null ? _a : typeof wx !== "undefined" && typeof wx.createCanvas === "function" ? wx.createCanvas() : null;
+    const ctx = (_c = (_b = platform == null ? void 0 : platform.ctx) != null ? _b : canvas == null ? void 0 : canvas.getContext("2d")) != null ? _c : null;
+    if (canvas && ctx) {
+      const w = platform ? platform.metrics.width : canvas.width;
+      const h = platform ? platform.metrics.height : canvas.height;
+      ctx.fillStyle = "#121212";
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "16px sans-serif";
+      ctx.fillText(translate("zh", "appTitle"), 24, 60);
+      ctx.fillStyle = "#FF5A6E";
+      ctx.font = "12px sans-serif";
+      ctx.fillText(translate("zh", "unsupported"), 24, 84);
+      ctx.fillStyle = "#8E8E9D";
+      ctx.fillText(message.slice(0, 180), 24, 104);
     }
   }
 })();

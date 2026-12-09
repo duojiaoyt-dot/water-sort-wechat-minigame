@@ -337,7 +337,7 @@ export class StorageRepository {
     }
     try {
       const parsed: unknown = JSON.parse(raw);
-      const normalized = this.normalizeRoot(parsed, false);
+      const normalized = this.normalizeRoot(parsed);
       this.root = normalized ?? this.createDefaultRoot();
     } catch {
       this.root = this.createDefaultRoot();
@@ -345,7 +345,7 @@ export class StorageRepository {
     this.persist();
   }
 
-  private normalizeRoot(parsed: unknown, strict: boolean): RootData | null {
+  private normalizeRoot(parsed: unknown): RootData | null {
     if (!isRecord(parsed)) return null;
     if (parsed.schemaVersion !== SCHEMA_VERSION) return null;
     if (!Array.isArray(parsed.profiles)) return null;
@@ -360,7 +360,6 @@ export class StorageRepository {
       }
     }
     if (profiles.length === 0) return null;
-    if (strict && profiles.length === 0) return null;
 
     const rawProgress = isRecord(parsed.progressByProfile) ? parsed.progressByProfile : {};
     const rawSettings = isRecord(parsed.settingsByProfile) ? parsed.settingsByProfile : {};
@@ -560,7 +559,7 @@ export class StorageRepository {
   importBackupJson(json: string): boolean {
     try {
       const parsed: unknown = JSON.parse(json);
-      const normalized = this.normalizeRoot(parsed, true);
+      const normalized = this.normalizeRoot(parsed);
       if (!normalized) return false;
       this.root = normalized;
       this.persist();

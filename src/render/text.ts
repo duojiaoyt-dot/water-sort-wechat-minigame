@@ -77,13 +77,14 @@ export function drawText(
   ctx.fillStyle = options.color ?? '#FFFFFF';
   ctx.textAlign = options.align ?? 'left';
   ctx.textBaseline = options.baseline ?? 'middle';
-  ctx.globalAlpha = options.alpha ?? 1;
+  const prevAlpha = ctx.globalAlpha;
+  ctx.globalAlpha = prevAlpha * (options.alpha ?? 1);
   const drawValue = options.maxWidth
     ? ellipsize(ctx, value, options.maxWidth, size, weight, display)
     : value;
   ctx.fillText(drawValue, x, y);
   const width = ctx.measureText(drawValue).width;
-  ctx.globalAlpha = 1;
+  ctx.globalAlpha = prevAlpha;
   return width;
 }
 
@@ -138,15 +139,18 @@ export function drawWrappedText(
   const lineHeight = options.lineHeight ?? Math.round(size * 1.38);
   setFont(ctx, size, weight, options.display ?? true);
   ctx.fillStyle = options.color ?? '#8A8A99';
-  ctx.textAlign = options.align ?? 'left';
+  const align = options.align ?? 'left';
+  const drawX = align === 'center' ? x + maxWidth / 2 : align === 'right' ? x + maxWidth : x;
+  ctx.textAlign = align;
   ctx.textBaseline = 'top';
-  ctx.globalAlpha = options.alpha ?? 1;
+  const prevAlpha = ctx.globalAlpha;
+  ctx.globalAlpha = prevAlpha * (options.alpha ?? 1);
   let cursor = y;
   for (const line of lines) {
-    ctx.fillText(line, x, cursor);
+    ctx.fillText(line, drawX, cursor);
     cursor += lineHeight;
   }
-  ctx.globalAlpha = 1;
+  ctx.globalAlpha = prevAlpha;
   return cursor - y;
 }
 

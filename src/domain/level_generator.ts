@@ -1,7 +1,7 @@
 import { Mulberry32 } from '../core/random';
 import type { GameLevel } from './level';
 import { solveSync } from './level_solver';
-import type { Tube } from './tube';
+import { tubesAreComplete, type Tube } from './tube';
 
 const BASE_COLORS = 3;
 const MAX_COLORS = 16;
@@ -98,13 +98,15 @@ export class LevelGenerator {
         tubes.push({ colors: [], capacity });
       }
 
+      if (tubesAreComplete(tubes)) continue;
+
       const solution = solveSync(tubes, {
         maxVisited: VERIFY_NODE_BUDGET,
         maxDepth: 150,
         // Deterministic: effectively no wall-clock cutoff during generation.
         deadlineMs: 1_000_000_000,
       });
-      if (solution !== null) return tubes;
+      if (solution !== null && solution.length > 0) return tubes;
     }
 
     // Guaranteed-solvable fallback. Start from monochrome tubes, then move one

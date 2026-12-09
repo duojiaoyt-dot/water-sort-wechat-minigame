@@ -55,7 +55,6 @@ class AudioManager {
     pool.next = (pool.next + 1) % pool.contexts.length;
     try {
       context.stop();
-      context.seek(0);
       context.play();
     } catch {
       // Audio is decorative; never let it break the game loop.
@@ -151,7 +150,17 @@ export class WechatPlatform {
     const height = Math.max(1, Number(info.windowHeight) || 667);
     const dpr = Math.max(1, Number(info.pixelRatio) || 2);
     const safe = info.safeArea;
-    const safeTop = safe && Number.isFinite(safe.top) ? Math.max(0, Number(safe.top)) : 0;
+    let safeTop = safe && Number.isFinite(safe.top) ? Math.max(0, Number(safe.top)) : 0;
+    try {
+      if (typeof wx.getMenuButtonBoundingClientRect === 'function') {
+        const menu = wx.getMenuButtonBoundingClientRect();
+        if (menu && Number.isFinite(menu.bottom) && menu.bottom > 0 && menu.bottom < height * 0.3) {
+          safeTop = Math.max(safeTop, Math.ceil(Number(menu.bottom)));
+        }
+      }
+    } catch {
+      // ignore if unavailable
+    }
     const safeBottom =
       safe && Number.isFinite(safe.bottom) ? Math.max(0, height - Number(safe.bottom)) : 0;
     return { width, height, dpr, safeTop, safeBottom };
@@ -241,7 +250,7 @@ export class WechatPlatform {
       // wx.loadFont only accepts WeChat's WXTF2 format. The repository ships the
       // original TTF for licensing/asset parity; load a converted WXTF2 file if
       // one is provided, otherwise silently use the system font.
-      const path = 'assets/fonts/BebasNeue-Regular.wxft2';
+      const path = 'assets/fonts/BebasNeue-Regular.wxtf2';
       if (typeof wx.getFileSystemManager !== 'function') return null;
       const fs = wx.getFileSystemManager();
       if (typeof fs.accessSync !== 'function') return null;
@@ -368,21 +377,21 @@ export class WechatPlatform {
     if (!this.supportsCustomBackground()) return null;
     const tempPath = await new Promise<string | null>((resolve) => {
       try {
-        if (typeof wx.chooseImage === 'function') {
-          wx.chooseImage({
+        if (typeof wx.chooseMedia === 'function') {
+          wx.chooseMedia({
             count: 1,
-            sizeType: ['compressed'],
+            mediaType: ['image'],
             sourceType: ['album'],
-            success: (res: any) => resolve(res?.tempFilePaths?.[0] ?? null),
+            success: (res: any) => resolve(res?.tempFiles?.[0]?.tempFilePath ?? null),
             fail: () => resolve(null),
           });
           return;
         }
-        wx.chooseMedia({
+        wx.chooseImage({
           count: 1,
-          mediaType: ['image'],
+          sizeType: ['compressed'],
           sourceType: ['album'],
-          success: (res: any) => resolve(res?.tempFiles?.[0]?.tempFilePath ?? null),
+          success: (res: any) => resolve(res?.tempFilePaths?.[0] ?? null),
           fail: () => resolve(null),
         });
       } catch {
@@ -391,7 +400,9 @@ export class WechatPlatform {
     });
     if (!tempPath) return null;
 
-    const destination = `${wx.env.USER_DATA_PATH}/watersort_bg_${Date.now()}.png`;
+    const extMatch = /\.([a-zA-Z0-9]{2,5})$/.exec(tempPath);
+    const ext = extMatch ? extMatch[1].toLowerCase() : 'png';
+    const destination = `${wx.env.USER_DATA_PATH}/watersort_bg_${Date.now()}.${ext}`;
     const fs = wx.getFileSystemManager();
     const saved = await new Promise<boolean>((resolve) => {
       const success = () => resolve(true);

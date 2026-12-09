@@ -223,7 +223,7 @@ export class SettingsScreen implements Screen {
     ctx.beginPath();
     ctx.rect(0, top, m.width, bottom - top);
     ctx.clip();
-    let y = top + this.scroll.offset + 6;
+    let y = top - this.scroll.offset + 6;
     const rowX = 18;
     const rowW = m.width - 36;
     for (const row of rows) {
