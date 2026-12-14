@@ -64,8 +64,9 @@ export class CustomizationScreen implements Screen {
     const bottom = m.height - m.safeBottom - 12;
     const contentX = 18;
     const contentW = m.width - 36;
-    const supportsBackground = app.platform.supportsCustomBackground();
-    const contentHeight = 980;
+    // Album custom background upload is disabled to avoid unmoderated UGC images.
+    const supportsBackground = false;
+    const contentHeight = 840;
     this.scroll.configure(top, bottom);
     this.scroll.setContent(contentHeight);
     this.hits.reset();

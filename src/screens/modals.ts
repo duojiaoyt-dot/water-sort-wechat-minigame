@@ -13,11 +13,12 @@ import { DIFFICULTIES, getDifficulty } from '../domain/difficulties';
 import { createRandomSeed } from '../core/random';
 import { drawIcon, type IconName } from '../render/icons';
 import { fillRoundRect, roundRectPath, strokeRoundRect } from '../render/shapes';
-import { drawText, drawWrappedText, ellipsize, measure, wrapText } from '../render/text';
+import { drawText, drawWrappedText, wrapText } from '../render/text';
 import { drawWaterSymbol } from '../render/symbols';
 import type { AppHost, Modal } from '../ui/app_host';
 import {
   drawButton,
+  drawChip,
   drawDivider,
   drawPanel,
   HitList,
@@ -499,13 +500,24 @@ export class ProfileModal implements Modal {
   }
 }
 
+const PRESET_NAME_KEYS = [
+  'presetName1',
+  'presetName2',
+  'presetName3',
+  'presetName4',
+  'presetName5',
+  'presetName6',
+  'presetName7',
+  'presetName8',
+  'presetName9',
+] as const;
+
 export class ProfileEditorModal implements Modal {
   readonly name = 'profile-editor';
   private readonly existing: UserProfile | null;
   private profileName: string;
   private emoji: string;
   private hits = new HitList();
-  private focused = false;
 
   constructor(existing: UserProfile | null) {
     this.existing = existing;
@@ -514,11 +526,17 @@ export class ProfileEditorModal implements Modal {
   }
 
   render(ctx: CanvasRenderingContext2D, app: AppHost): void {
+    const presetNames = PRESET_NAME_KEYS.map((key) => app.t(key));
+    if (!this.profileName) {
+      const used = new Set(app.storage.getProfiles().map((p) => p.name));
+      this.profileName = presetNames.find((n) => !used.has(n)) ?? presetNames[0];
+    }
+
     const m = app.platform.metrics;
     const panelW = Math.min(336, m.width - 36);
-    const panelH = 392;
+    const panelH = 424;
     const x = (m.width - panelW) / 2;
-    const y = Math.max(m.safeTop + 12, m.height - m.safeBottom - panelH - 16);
+    const y = Math.max(m.safeTop + 12, (m.height - panelH) / 2);
     drawPanel(ctx, app.theme, { x, y, w: panelW, h: panelH }, { elevated: true, radius: 20 });
 
     drawText(ctx, app.t('cancel'), x + 20, y + 30, {
@@ -543,42 +561,9 @@ export class ProfileEditorModal implements Modal {
       maxWidth: 80,
     });
 
-    const inputY = y + 60;
     const inputX = x + 20;
     const inputW = panelW - 40;
-    ctx.fillStyle = this.focused ? app.theme.surfaceRaised : app.theme.surface;
-    roundRectPath(ctx, inputX, inputY, inputW, 50, 12);
-    ctx.fill();
-    ctx.strokeStyle = this.focused ? app.theme.accent : app.theme.border;
-    ctx.lineWidth = this.focused ? 1.5 : 1;
-    ctx.stroke();
-    if (this.profileName.length > 0) {
-      drawText(ctx, ellipsize(ctx, this.profileName, inputW - 28, 16, 600, false), inputX + 14, inputY + 25, {
-        size: 16,
-        weight: 600,
-        color: app.theme.text,
-        display: false,
-        maxWidth: inputW - 28,
-      });
-    } else {
-      drawText(ctx, app.t('profileNameHint'), inputX + 14, inputY + 25, {
-        size: 14,
-        weight: 500,
-        color: app.theme.faint,
-        maxWidth: inputW - 28,
-        display: false,
-      });
-    }
-    if (this.focused && Math.floor(app.platform.now() / 450) % 2 === 0) {
-      const textW =
-        this.profileName.length > 0
-          ? measure(ctx, ellipsize(ctx, this.profileName, inputW - 28, 16, 600, false), 16, 600, false)
-          : 0;
-      ctx.fillStyle = app.theme.accent;
-      ctx.fillRect(inputX + 14 + textW + 1, inputY + 15, 1.5, 20);
-    }
-
-    drawText(ctx, app.t('avatarEmoji'), inputX + 2, inputY + 76, {
+    drawText(ctx, app.t('profileNameHint'), inputX + 2, y + 60, {
       size: 11,
       weight: 800,
       color: app.theme.subtext,
@@ -586,36 +571,58 @@ export class ProfileEditorModal implements Modal {
     });
 
     this.hits.reset();
-    const gridTop = inputY + 94;
+    const nameGridTop = y + 76;
+    const nameCols = 3;
+    const nameGap = 8;
+    const chipW = (inputW - nameGap * (nameCols - 1)) / nameCols;
+    const chipH = 34;
+    presetNames.forEach((preset, index) => {
+      const col = index % nameCols;
+      const row = Math.floor(index / nameCols);
+      const cx = inputX + col * (chipW + nameGap);
+      const cy = nameGridTop + row * (chipH + nameGap);
+      drawChip(ctx, app.theme, { x: cx, y: cy, w: chipW, h: chipH }, preset, this.profileName === preset, 11);
+      this.hits.add(`preset-name-${index}`, cx, cy, chipW, chipH, () => {
+        this.profileName = preset;
+      });
+    });
+
+    const emojiLabelY = nameGridTop + 3 * (chipH + nameGap) + 12;
+    drawText(ctx, app.t('avatarEmoji'), inputX + 2, emojiLabelY, {
+      size: 11,
+      weight: 800,
+      color: app.theme.subtext,
+      uppercase: true,
+    });
+
+    const gridTop = emojiLabelY + 16;
     const cellW = (inputW - 8 * 4) / 5;
     AVATAR_EMOJIS.forEach((emoji, index) => {
       const col = index % 5;
       const row = Math.floor(index / 5);
       const ex = inputX + col * (cellW + 8);
-      const ey = gridTop + row * 58;
+      const ey = gridTop + row * 56;
       const selected = this.emoji === emoji;
       ctx.fillStyle = selected ? app.theme.accentSoft : app.theme.surfaceRaised;
       ctx.beginPath();
-      ctx.arc(ex + cellW / 2, ey + 24, 23, 0, Math.PI * 2);
+      ctx.arc(ex + cellW / 2, ey + 23, 22, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = selected ? app.theme.accent : app.theme.border;
       ctx.lineWidth = selected ? 1.6 : 1;
       ctx.stroke();
-      drawText(ctx, emoji, ex + cellW / 2, ey + 24, { size: 21, align: 'center', display: false });
-      this.hits.add(`emoji-${index}`, ex, ey, cellW, 48, () => {
+      drawText(ctx, emoji, ex + cellW / 2, ey + 23, { size: 20, align: 'center', display: false });
+      this.hits.add(`emoji-${index}`, ex, ey, cellW, 46, () => {
         this.emoji = emoji;
       });
     });
 
-    const footerY = y + panelH - 50;
+    const footerY = y + panelH - 54;
     drawButton(ctx, app.theme, { x: inputX, y: footerY, w: inputW, h: 40 }, this.existing ? app.t('saveChanges') : app.t('create'), {
       kind: 'primary',
       fontSize: 14,
     });
     this.hits.add('profile-save', inputX, footerY, inputW, 40, () => this.save(app));
-    this.hits.add('profile-input', inputX, inputY, inputW, 50, () => this.focusInput(app));
     this.hits.add('profile-close', x + 12, y + 12, 68, 36, () => {
-      app.platform.hideKeyboard();
       app.closeModal();
     });
     this.hits.add('profile-save-top', x + panelW - 80, y + 12, 68, 36, () => this.save(app));
@@ -625,32 +632,8 @@ export class ProfileEditorModal implements Modal {
     this.hits.tap(x, y);
   }
 
-  private focusInput(app: AppHost): void {
-    this.focused = true;
-    app.platform.showKeyboard(
-      { defaultValue: this.profileName, maxLength: 20 },
-      {
-        input: (value) => {
-          this.profileName = value;
-        },
-        confirm: () => {
-          app.platform.hideKeyboard();
-          this.focused = false;
-        },
-        complete: () => {
-          this.focused = false;
-        },
-      },
-    );
-  }
-
   private save(app: AppHost): void {
-    const name = this.profileName.trim();
-    if (!name) {
-      app.showToast(app.t('profileNameHint'));
-      return;
-    }
-    app.platform.hideKeyboard();
+    const name = this.profileName.trim() || app.t(PRESET_NAME_KEYS[0]);
     if (this.existing) {
       app.storage.updateProfile(this.existing.id, name, this.emoji);
       app.showToast(app.t('profileUpdated'));
@@ -661,17 +644,13 @@ export class ProfileEditorModal implements Modal {
     }
     app.closeModal();
   }
-
-  onHide(app: AppHost): void {
-    app.platform.hideKeyboard();
-  }
 }
 
 export class AboutModal extends DialogModal {
   constructor(app: AppHost) {
     super({
       title: app.t('aboutTitle'),
-      message: `${app.t('aboutBody')}\n\n${app.t('originalProject')}\n${app.t('licenseLabel')}\n${app.t('offlineNotice')}\n${app.t(
+      message: `${app.t('aboutBody')}\n\n${app.t('originalProject')}\n${app.t('licenseLabel')}\n${app.t(
         'versionLabel',
         { version: app.version },
       )}`,
@@ -1167,7 +1146,7 @@ export class JsonPaletteModal implements Modal {
         app.showToast(app.t('clipboardUnavailable'));
         return;
       }
-      this.text = value;
+      this.text = value.replace(/[^0-9a-fA-F#,\[\]"\s]/g, '');
       this.error = '';
     });
     this.hits.add('json-cancel', boxX, btnY, (boxW - 10) / 2, 38, () => {
@@ -1187,7 +1166,7 @@ export class JsonPaletteModal implements Modal {
       { defaultValue: this.text, maxLength: 2000, multiple: true },
       {
         input: (value) => {
-          this.text = value;
+          this.text = value.replace(/[^0-9a-fA-F#,\[\]"\s]/g, '');
           this.error = '';
         },
         confirm: () => {

@@ -177,10 +177,9 @@
     clipboardUnavailable: "\u5F53\u524D\u73AF\u5883\u4E0D\u652F\u6301\u526A\u8D34\u677F\u3002",
     sectionAbout: "\u5173\u4E8E",
     aboutTitle: "\u5173\u4E8E Water Sort",
-    aboutBody: "Water Sort \u662F\u4E00\u6B3E\u79BB\u7EBF\u6C34\u6392\u5E8F\u89E3\u8C1C\u6E38\u620F\uFF0C\u65E0\u5E7F\u544A\u3001\u65E0\u57CB\u70B9\u3001\u65E0\u9700\u8054\u7F51\u3002\u672C\u5FAE\u4FE1\u5C0F\u6E38\u620F\u79FB\u690D\u81EA GPL-3.0 \u6388\u6743\u7684 Flutter \u9879\u76EE\uFF0C\u539F\u4F5C\uFF1Asidhant947\u3002",
+    aboutBody: "Water Sort \u662F\u4E00\u6B3E\u6C34\u6392\u5E8F\u89E3\u8C1C\u6E38\u620F\u3002\u672C\u5FAE\u4FE1\u5C0F\u6E38\u620F\u79FB\u690D\u81EA GPL-3.0 \u6388\u6743\u7684 Flutter \u9879\u76EE\uFF0C\u539F\u4F5C\uFF1Asidhant947\u3002",
     originalProject: "\u539F\u4F5C\uFF1Asidhant947 / water-sort",
     licenseLabel: "\u8BB8\u53EF\u8BC1\uFF1AGPL-3.0",
-    offlineNotice: "\u79BB\u7EBF \xB7 \u65E0\u5E7F\u544A \xB7 \u65E0\u8FFD\u8E2A",
     versionLabel: "\u7248\u672C {version}",
     resetAllProgressTitle: "\u91CD\u7F6E\u672C\u6863\u6848\u8FDB\u5EA6",
     resetAllProgressDesc: "\u6E05\u9664\u672C\u6863\u6848\u7684\u5173\u5361\u8FDB\u5EA6\u3001\u661F\u7EA7\u4E0E\u5F53\u524D\u5B58\u6863\u3002",
@@ -260,7 +259,16 @@
     createProfile: "\u521B\u5EFA\u6863\u6848",
     editProfile: "\u7F16\u8F91\u6863\u6848",
     profileName: "\u6635\u79F0",
-    profileNameHint: "\u8F93\u5165\u6635\u79F0",
+    profileNameHint: "\u9009\u62E9\u6635\u79F0",
+    presetName1: "\u6C34\u5F69\u8FBE\u4EBA",
+    presetName2: "\u8C03\u8272\u5927\u5E08",
+    presetName3: "\u89E3\u8C1C\u9AD8\u624B",
+    presetName4: "\u95EF\u5173\u8FBE\u4EBA",
+    presetName5: "\u5F69\u8679\u73A9\u5BB6",
+    presetName6: "\u661F\u5149\u73A9\u5BB6",
+    presetName7: "\u6E05\u98CE\u73A9\u5BB6",
+    presetName8: "\u7075\u611F\u753B\u5E08",
+    presetName9: "\u6781\u5149\u73A9\u5BB6",
     avatarEmoji: "\u9009\u62E9\u5934\u50CF\u8868\u60C5",
     createNewProfile: "+ \u65B0\u5EFA\u6863\u6848",
     saveChanges: "\u4FDD\u5B58\u4FEE\u6539",
@@ -394,10 +402,9 @@
     clipboardUnavailable: "Clipboard is not available in this environment.",
     sectionAbout: "ABOUT",
     aboutTitle: "ABOUT WATER SORT",
-    aboutBody: "Water Sort is an offline colour-sorting puzzle game with no ads, tracking or network requirement. This WeChat mini-game is ported from the GPL-3.0 Flutter project by sidhant947.",
+    aboutBody: "Water Sort is a colour-sorting puzzle game. This WeChat mini-game is ported from the GPL-3.0 Flutter project by sidhant947.",
     originalProject: "Original: sidhant947 / water-sort",
     licenseLabel: "License: GPL-3.0",
-    offlineNotice: "OFFLINE \xB7 NO ADS \xB7 NO TRACKING",
     versionLabel: "Version {version}",
     resetAllProgressTitle: "RESET THIS PROFILE",
     resetAllProgressDesc: "Clear this profile\u2019s level progress, stars and saved game.",
@@ -477,7 +484,16 @@
     createProfile: "CREATE PROFILE",
     editProfile: "EDIT PROFILE",
     profileName: "Name",
-    profileNameHint: "Enter profile name",
+    profileNameHint: "Choose a nickname",
+    presetName1: "Water Master",
+    presetName2: "Colorist",
+    presetName3: "Puzzle Pro",
+    presetName4: "Challenger",
+    presetName5: "Rainbow",
+    presetName6: "Starlight",
+    presetName7: "Breeze",
+    presetName8: "Artist",
+    presetName9: "Aurora",
     avatarEmoji: "SELECT AVATAR EMOJI",
     createNewProfile: "+ CREATE NEW PROFILE",
     saveChanges: "SAVE CHANGES",
@@ -611,10 +627,9 @@
     clipboardUnavailable: "Die Zwischenablage ist hier nicht verf\xFCgbar.",
     sectionAbout: "INFO",
     aboutTitle: "\xDCBER WATER SORT",
-    aboutBody: "Water Sort ist ein Offline-Farbsortier-Puzzle ohne Werbung, Tracking oder Netzwerkpflicht. Diese WeChat-Mini-Game-Portierung basiert auf dem GPL-3.0-Flutter-Projekt von sidhant947.",
+    aboutBody: "Water Sort ist ein Farbsortier-Puzzle. Diese WeChat-Mini-Game-Portierung basiert auf dem GPL-3.0-Flutter-Projekt von sidhant947.",
     originalProject: "Original: sidhant947 / water-sort",
     licenseLabel: "Lizenz: GPL-3.0",
-    offlineNotice: "OFFLINE \xB7 KEINE WERBUNG \xB7 KEIN TRACKING",
     versionLabel: "Version {version}",
     resetAllProgressTitle: "DIESES PROFIL ZUR\xDCCKSETZEN",
     resetAllProgressDesc: "L\xF6scht Level-Fortschritt, Sterne und gespeichertes Spiel dieses Profils.",
@@ -694,7 +709,16 @@
     createProfile: "PROFIL ERSTELLEN",
     editProfile: "PROFIL BEARBEITEN",
     profileName: "Name",
-    profileNameHint: "Profilnamen eingeben",
+    profileNameHint: "Spitznamen w\xE4hlen",
+    presetName1: "Farbmeister",
+    presetName2: "Kolorist",
+    presetName3: "R\xE4tselprofi",
+    presetName4: "Entdecker",
+    presetName5: "Regenbogen",
+    presetName6: "Sternenlicht",
+    presetName7: "Brise",
+    presetName8: "K\xFCnstler",
+    presetName9: "Aurora",
     avatarEmoji: "AVATAR-EMOJI W\xC4HLEN",
     createNewProfile: "+ NEUES PROFIL",
     saveChanges: "\xC4NDERUNGEN SPEICHERN",
@@ -3105,7 +3129,7 @@
           app.showToast(app.t("clipboardUnavailable"));
           return;
         }
-        this.codeInput = clipboard.trim();
+        this.codeInput = clipboard.replace(/[^0-9-]/g, "").slice(0, 16);
         this.focused = false;
       });
       y += inputH + 10;
@@ -3148,10 +3172,10 @@
     openKeyboard(app) {
       this.focused = true;
       app.platform.showKeyboard(
-        { defaultValue: this.codeInput, maxLength: 24 },
+        { defaultValue: this.codeInput, maxLength: 16 },
         {
           input: (value) => {
-            this.codeInput = value;
+            this.codeInput = value.replace(/[^0-9-]/g, "").slice(0, 16);
           },
           confirm: () => {
             app.platform.hideKeyboard();
@@ -3593,22 +3617,38 @@
       app.platform.hideKeyboard();
     }
   };
+  var PRESET_NAME_KEYS = [
+    "presetName1",
+    "presetName2",
+    "presetName3",
+    "presetName4",
+    "presetName5",
+    "presetName6",
+    "presetName7",
+    "presetName8",
+    "presetName9"
+  ];
   var ProfileEditorModal = class {
     constructor(existing) {
       this.name = "profile-editor";
       this.hits = new HitList();
-      this.focused = false;
       var _a2, _b2;
       this.existing = existing;
       this.profileName = (_a2 = existing == null ? void 0 : existing.name) != null ? _a2 : "";
       this.emoji = (_b2 = existing == null ? void 0 : existing.avatarEmoji) != null ? _b2 : AVATAR_EMOJIS[0];
     }
     render(ctx, app) {
+      var _a2;
+      const presetNames = PRESET_NAME_KEYS.map((key) => app.t(key));
+      if (!this.profileName) {
+        const used = new Set(app.storage.getProfiles().map((p) => p.name));
+        this.profileName = (_a2 = presetNames.find((n) => !used.has(n))) != null ? _a2 : presetNames[0];
+      }
       const m = app.platform.metrics;
       const panelW = Math.min(336, m.width - 36);
-      const panelH = 392;
+      const panelH = 424;
       const x = (m.width - panelW) / 2;
-      const y = Math.max(m.safeTop + 12, m.height - m.safeBottom - panelH - 16);
+      const y = Math.max(m.safeTop + 12, (m.height - panelH) / 2);
       drawPanel(ctx, app.theme, { x, y, w: panelW, h: panelH }, { elevated: true, radius: 20 });
       drawText(ctx, app.t("cancel"), x + 20, y + 30, {
         size: 13,
@@ -3631,73 +3671,64 @@
         align: "right",
         maxWidth: 80
       });
-      const inputY = y + 60;
       const inputX = x + 20;
       const inputW = panelW - 40;
-      ctx.fillStyle = this.focused ? app.theme.surfaceRaised : app.theme.surface;
-      roundRectPath(ctx, inputX, inputY, inputW, 50, 12);
-      ctx.fill();
-      ctx.strokeStyle = this.focused ? app.theme.accent : app.theme.border;
-      ctx.lineWidth = this.focused ? 1.5 : 1;
-      ctx.stroke();
-      if (this.profileName.length > 0) {
-        drawText(ctx, ellipsize(ctx, this.profileName, inputW - 28, 16, 600, false), inputX + 14, inputY + 25, {
-          size: 16,
-          weight: 600,
-          color: app.theme.text,
-          display: false,
-          maxWidth: inputW - 28
-        });
-      } else {
-        drawText(ctx, app.t("profileNameHint"), inputX + 14, inputY + 25, {
-          size: 14,
-          weight: 500,
-          color: app.theme.faint,
-          maxWidth: inputW - 28,
-          display: false
-        });
-      }
-      if (this.focused && Math.floor(app.platform.now() / 450) % 2 === 0) {
-        const textW = this.profileName.length > 0 ? measure(ctx, ellipsize(ctx, this.profileName, inputW - 28, 16, 600, false), 16, 600, false) : 0;
-        ctx.fillStyle = app.theme.accent;
-        ctx.fillRect(inputX + 14 + textW + 1, inputY + 15, 1.5, 20);
-      }
-      drawText(ctx, app.t("avatarEmoji"), inputX + 2, inputY + 76, {
+      drawText(ctx, app.t("profileNameHint"), inputX + 2, y + 60, {
         size: 11,
         weight: 800,
         color: app.theme.subtext,
         uppercase: true
       });
       this.hits.reset();
-      const gridTop = inputY + 94;
+      const nameGridTop = y + 76;
+      const nameCols = 3;
+      const nameGap = 8;
+      const chipW = (inputW - nameGap * (nameCols - 1)) / nameCols;
+      const chipH = 34;
+      presetNames.forEach((preset, index) => {
+        const col = index % nameCols;
+        const row = Math.floor(index / nameCols);
+        const cx = inputX + col * (chipW + nameGap);
+        const cy = nameGridTop + row * (chipH + nameGap);
+        drawChip(ctx, app.theme, { x: cx, y: cy, w: chipW, h: chipH }, preset, this.profileName === preset, 11);
+        this.hits.add(`preset-name-${index}`, cx, cy, chipW, chipH, () => {
+          this.profileName = preset;
+        });
+      });
+      const emojiLabelY = nameGridTop + 3 * (chipH + nameGap) + 12;
+      drawText(ctx, app.t("avatarEmoji"), inputX + 2, emojiLabelY, {
+        size: 11,
+        weight: 800,
+        color: app.theme.subtext,
+        uppercase: true
+      });
+      const gridTop = emojiLabelY + 16;
       const cellW = (inputW - 8 * 4) / 5;
       AVATAR_EMOJIS.forEach((emoji, index) => {
         const col = index % 5;
         const row = Math.floor(index / 5);
         const ex = inputX + col * (cellW + 8);
-        const ey = gridTop + row * 58;
+        const ey = gridTop + row * 56;
         const selected = this.emoji === emoji;
         ctx.fillStyle = selected ? app.theme.accentSoft : app.theme.surfaceRaised;
         ctx.beginPath();
-        ctx.arc(ex + cellW / 2, ey + 24, 23, 0, Math.PI * 2);
+        ctx.arc(ex + cellW / 2, ey + 23, 22, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = selected ? app.theme.accent : app.theme.border;
         ctx.lineWidth = selected ? 1.6 : 1;
         ctx.stroke();
-        drawText(ctx, emoji, ex + cellW / 2, ey + 24, { size: 21, align: "center", display: false });
-        this.hits.add(`emoji-${index}`, ex, ey, cellW, 48, () => {
+        drawText(ctx, emoji, ex + cellW / 2, ey + 23, { size: 20, align: "center", display: false });
+        this.hits.add(`emoji-${index}`, ex, ey, cellW, 46, () => {
           this.emoji = emoji;
         });
       });
-      const footerY = y + panelH - 50;
+      const footerY = y + panelH - 54;
       drawButton(ctx, app.theme, { x: inputX, y: footerY, w: inputW, h: 40 }, this.existing ? app.t("saveChanges") : app.t("create"), {
         kind: "primary",
         fontSize: 14
       });
       this.hits.add("profile-save", inputX, footerY, inputW, 40, () => this.save(app));
-      this.hits.add("profile-input", inputX, inputY, inputW, 50, () => this.focusInput(app));
       this.hits.add("profile-close", x + 12, y + 12, 68, 36, () => {
-        app.platform.hideKeyboard();
         app.closeModal();
       });
       this.hits.add("profile-save-top", x + panelW - 80, y + 12, 68, 36, () => this.save(app));
@@ -3705,31 +3736,8 @@
     onTap(x, y) {
       this.hits.tap(x, y);
     }
-    focusInput(app) {
-      this.focused = true;
-      app.platform.showKeyboard(
-        { defaultValue: this.profileName, maxLength: 20 },
-        {
-          input: (value) => {
-            this.profileName = value;
-          },
-          confirm: () => {
-            app.platform.hideKeyboard();
-            this.focused = false;
-          },
-          complete: () => {
-            this.focused = false;
-          }
-        }
-      );
-    }
     save(app) {
-      const name = this.profileName.trim();
-      if (!name) {
-        app.showToast(app.t("profileNameHint"));
-        return;
-      }
-      app.platform.hideKeyboard();
+      const name = this.profileName.trim() || app.t(PRESET_NAME_KEYS[0]);
       if (this.existing) {
         app.storage.updateProfile(this.existing.id, name, this.emoji);
         app.showToast(app.t("profileUpdated"));
@@ -3740,9 +3748,6 @@
       }
       app.closeModal();
     }
-    onHide(app) {
-      app.platform.hideKeyboard();
-    }
   };
   var AboutModal = class extends DialogModal {
     constructor(app) {
@@ -3752,7 +3757,6 @@
 
 ${app.t("originalProject")}
 ${app.t("licenseLabel")}
-${app.t("offlineNotice")}
 ${app.t(
           "versionLabel",
           { version: app.version }
@@ -4222,7 +4226,7 @@ ${app.t(
           app.showToast(app.t("clipboardUnavailable"));
           return;
         }
-        this.text = value;
+        this.text = value.replace(/[^0-9a-fA-F#,\[\]"\s]/g, "");
         this.error = "";
       });
       this.hits.add("json-cancel", boxX, btnY, (boxW - 10) / 2, 38, () => {
@@ -4240,7 +4244,7 @@ ${app.t(
         { defaultValue: this.text, maxLength: 2e3, multiple: true },
         {
           input: (value) => {
-            this.text = value;
+            this.text = value.replace(/[^0-9a-fA-F#,\[\]"\s]/g, "");
             this.error = "";
           },
           confirm: () => {
@@ -4359,8 +4363,8 @@ ${app.t(
       const bottom = m.height - m.safeBottom - 12;
       const contentX = 18;
       const contentW = m.width - 36;
-      const supportsBackground = app.platform.supportsCustomBackground();
-      const contentHeight = 980;
+      const supportsBackground = false;
+      const contentHeight = 840;
       this.scroll.configure(top, bottom);
       this.scroll.setContent(contentHeight);
       this.hits.reset();
@@ -4965,7 +4969,7 @@ ${app.t(
         icon: "info",
         iconColor: theme.accent,
         title: app.t("aboutTitle"),
-        description: app.t("offlineNotice"),
+        description: app.t("versionLabel", { version: app.version }),
         action: () => app.showModal(new AboutModal(app))
       });
       rows.push({
@@ -5222,14 +5226,6 @@ ${app.t(
           icon: item.icon,
           fontSize: 15
         });
-      });
-      drawText(ctx, app.t("offlineNotice"), m.width / 2, baseY + 500, {
-        size: 10,
-        weight: 700,
-        color: theme.faint,
-        align: "center",
-        maxWidth: m.width - 40,
-        display: false
       });
       this.hits.reset();
       this.hits.add("home-profile", 20, top, chipW, 40, () => app.showModal(new ProfileModal()));

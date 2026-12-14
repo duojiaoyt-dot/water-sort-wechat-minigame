@@ -163,7 +163,7 @@ export class MultiplayerScreen implements Screen {
         app.showToast(app.t('clipboardUnavailable'));
         return;
       }
-      this.codeInput = clipboard.trim();
+      this.codeInput = clipboard.replace(/[^0-9-]/g, '').slice(0, 16);
       this.focused = false;
     });
     y += inputH + 10;
@@ -211,10 +211,10 @@ export class MultiplayerScreen implements Screen {
   private openKeyboard(app: AppHost): void {
     this.focused = true;
     app.platform.showKeyboard(
-      { defaultValue: this.codeInput, maxLength: 24 },
+      { defaultValue: this.codeInput, maxLength: 16 },
       {
         input: (value) => {
-          this.codeInput = value;
+          this.codeInput = value.replace(/[^0-9-]/g, '').slice(0, 16);
         },
         confirm: () => {
           app.platform.hideKeyboard();

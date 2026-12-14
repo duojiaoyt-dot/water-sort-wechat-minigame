@@ -126,15 +126,6 @@ export class HomeScreen implements Screen {
       });
     });
 
-    drawText(ctx, app.t('offlineNotice'), m.width / 2, baseY + 500, {
-      size: 10,
-      weight: 700,
-      color: theme.faint,
-      align: 'center',
-      maxWidth: m.width - 40,
-      display: false,
-    });
-
     this.hits.reset();
     this.hits.add('home-profile', 20, top, chipW, 40, () => app.showModal(new ProfileModal()));
     this.hits.add('home-primary', buttonX, primaryY, buttonW, 52, () => {

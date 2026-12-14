@@ -197,7 +197,7 @@ export class SettingsScreen implements Screen {
       icon: 'info',
       iconColor: theme.accent,
       title: app.t('aboutTitle'),
-      description: app.t('offlineNotice'),
+      description: app.t('versionLabel', { version: app.version }),
       action: () => app.showModal(new AboutModal(app)),
     });
     rows.push({
